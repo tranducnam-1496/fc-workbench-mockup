@@ -4,6 +4,7 @@ Bản mô phỏng giao diện tương tác tĩnh (không chứa dữ liệu khá
 
 - **F88 Risk OS tổng thể (10 phân hệ · 10 hồi hoạt cảnh 60fps):** https://tranducnam-1496.github.io/fc-workbench-mockup/
 - **Dự báo FC Workbench đầy đủ (3 bước Khối 5 · đồng bộ GitHub Primer + hoạt cảnh 60fps):** https://tranducnam-1496.github.io/fc-workbench-mockup/fc-workbench.html
+- **Tài liệu Giới thiệu Tổng thể F88 Risk OS (PDF 16 trang · Concept Núi Lãng Lãng):** https://tranducnam-1496.github.io/fc-workbench-mockup/Tai_lieu_Gioi_thieu_F88_Risk_OS.pdf
 
 ## Điểm nổi bật trong bản cập nhật mới nhất
 - **10 phân hệ bám sát khung 14 Khối**: `Tổng quan`, `Báo cáo & Tracking` (14 báo cáo, 7 Dashboard HTML, 6 insight cảnh báo), `Vận hành định kỳ` (5 luồng Daily + `Drilldown ngày` + Đầu tháng `M00–M20`), `Danh mục chuẩn` (139 chỉ số + cổng `Poli88`), `Dự báo`, `Giao việc`, `Phản biện` (7 trục), `Kho tri thức` (687 nút), `Xuất bản & Git`, `Quản trị`.
