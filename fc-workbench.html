@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>F88 Risk OS · Dự báo FC</title>
   <link rel="stylesheet" href="./static/fonts/fonts.css?v=5" />
-  <link rel="stylesheet" href="./static/app.css?v=12" />
+  <link rel="stylesheet" href="./static/app.css?v=13" />
 </head>
 <body>
 
@@ -472,11 +472,13 @@
             <div class="grid-3 text-xs">
               <div class="p-3 rounded-lg border ll-alt space-y-2">
                 <div class="font-semibold ll-ink">1. Phạm vi sổ &amp; Thành phần (<code>model_settings</code>)</div>
-                <label class="flex items-center gap-2"><input id="ms-ob" type="checkbox" checked /> Dư nợ hiện hữu (<code>run_open_balance</code>)</label>
-                <label class="flex items-center gap-2"><input id="ms-nd" type="checkbox" checked /> Giải ngân mới (<code>run_new_disbur</code>)</label>
-                <label class="flex items-center gap-2"><input id="ms-seas" type="checkbox" checked /> Mùa vụ &amp; Tết (<code>enable_seasonality</code>)</label>
-                <label class="flex items-center gap-2"><input id="ms-rr" type="checkbox" checked /> Điều chỉnh tay (<code>enable_rr_adjust</code>)</label>
-                <label class="flex items-center gap-2"><input id="ms-cc" type="checkbox" checked /> Cohort Curve (<code>enable_cohort_curve_adjust</code>)</label>
+                <div class="ll-check-list">
+                  <label class="ll-check-row"><input id="ms-ob" type="checkbox" checked /><span class="ll-check-lbl">Dư nợ hiện hữu</span><code class="ll-check-code">run_open_balance</code></label>
+                  <label class="ll-check-row"><input id="ms-nd" type="checkbox" checked /><span class="ll-check-lbl">Giải ngân mới</span><code class="ll-check-code">run_new_disbur</code></label>
+                  <label class="ll-check-row"><input id="ms-seas" type="checkbox" checked /><span class="ll-check-lbl">Mùa vụ &amp; Tết</span><code class="ll-check-code">enable_seasonality</code></label>
+                  <label class="ll-check-row"><input id="ms-rr" type="checkbox" checked /><span class="ll-check-lbl">Điều chỉnh tay</span><code class="ll-check-code">enable_rr_adjust</code></label>
+                  <label class="ll-check-row"><input id="ms-cc" type="checkbox" checked /><span class="ll-check-lbl">Cohort Curve</span><code class="ll-check-code">enable_cohort_curve_adjust</code></label>
+                </div>
               </div>
               <div class="p-3 rounded-lg border ll-alt space-y-2">
                 <div class="font-semibold ll-ink">2. Kế thừa, Macro Shock &amp; Mã Run</div>
@@ -832,10 +834,10 @@
             <select id="flt-cus" class="ll-select"><option value="ALL">KH: Tất cả</option></select>
             <select id="flt-ctr" class="ll-select"><option value="ALL">Loại HĐ: Tất cả</option></select>
           </div>
-          <div class="flex flex-wrap items-center gap-3">
-            <label class="flex items-center gap-1-5 font-medium cursor-pointer"><input id="cmp-hist" type="checkbox" checked /> Lịch sử</label>
-            <label class="flex items-center gap-1-5 font-medium cursor-pointer"><input id="cmp-plan" type="checkbox" checked /> Kế hoạch</label>
-            <label class="flex items-center gap-1-5 font-medium cursor-pointer"><input id="cmp-base" type="checkbox" checked /> Run đối chiếu</label>
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="ll-check-pill"><input id="cmp-hist" type="checkbox" checked /><span>Lịch sử</span></label>
+            <label class="ll-check-pill"><input id="cmp-plan" type="checkbox" checked /><span>Kế hoạch</span></label>
+            <label class="ll-check-pill"><input id="cmp-base" type="checkbox" checked /><span>Run đối chiếu</span></label>
             <span id="rpt-context-pill" class="gh-count-pill">Đang tải báo cáo...</span>
           </div>
         </div>
@@ -1008,6 +1010,6 @@
   <div id="toast-box" class="toast-box hidden"></div>
 </div>
 
-<script type="module" src="./static/app.js?v=12"></script>
+<script type="module" src="./static/app.js?v=13"></script>
 </body>
 </html>

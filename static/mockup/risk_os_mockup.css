@@ -1368,7 +1368,7 @@ code, pre, kbd, .os-mono {
   font-weight: 600;
 }
 
-/* Form Controls */
+/* Form Controls & Concept Jade-Seal Checkboxes (Synced with Dự báo FC) */
 .os-field { display: flex; flex-direction: column; gap: 5px; font-size: 12px; font-weight: 500; color: var(--os-ink-2); }
 .os-input {
   width: 100%;
@@ -1378,9 +1378,103 @@ code, pre, kbd, .os-mono {
   background: var(--os-surface);
   color: var(--os-ink);
   font-size: 12.8px;
+  transition: border-color .14s ease, box-shadow .14s ease;
 }
-.os-input:focus { outline: 2px solid var(--os-info-soft); border-color: var(--os-info); }
-.os-chk { display: inline-flex; align-items: center; gap: 6px; font-size: 12.2px; color: var(--os-ink-2); cursor: pointer; }
+select.os-input,
+.gh-scene-select,
+.gh-role-select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 26px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M4.5 6.2L8 9.8L11.5 6.2' stroke='%2359636E' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 7px center;
+  background-size: 13px 13px;
+}
+#langlang-app.os-root[data-ll-theme="night"] select.os-input,
+#langlang-app.os-root[data-ll-theme="night"] .gh-scene-select,
+#langlang-app.os-root[data-ll-theme="night"] .gh-role-select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M4.5 6.2L8 9.8L11.5 6.2' stroke='%239198A1' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+.os-input:focus { outline: none; box-shadow: 0 0 0 3px var(--os-accent-soft); border-color: var(--os-accent); }
+
+#langlang-app.os-root input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 17px;
+  height: 17px;
+  min-width: 17px;
+  margin: 0;
+  border-radius: 5px;
+  border: 1.5px solid #B8C2CC;
+  background-color: #FCFBF7;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 11px 11px;
+  display: inline-grid;
+  place-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  vertical-align: middle;
+  transition: background-color .15s ease, border-color .15s ease, box-shadow .15s ease, transform .14s cubic-bezier(.22, 1.38, .36, 1);
+}
+#langlang-app.os-root[data-ll-theme="night"] input[type="checkbox"] {
+  border-color: #485362;
+  background-color: #18202B;
+}
+#langlang-app.os-root input[type="checkbox"]:hover {
+  border-color: #1E8A4C;
+  background-color: #F0F8F3;
+}
+#langlang-app.os-root input[type="checkbox"]:checked {
+  border-color: #0E532B;
+  background-color: #197A42;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M2.3 6.35L4.85 8.9L9.8 3.45' stroke='%23FFFDF4' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"),
+    linear-gradient(145deg, #1E8A4C 0%, #136837 100%);
+  background-size: 11px 11px, 100% 100%;
+  box-shadow: inset 0 1px 0 rgba(255, 240, 185, 0.42), 0 1px 2px rgba(19, 104, 55, 0.24);
+  transform: scale(1.03);
+}
+#langlang-app.os-root[data-ll-theme="night"] input[type="checkbox"]:checked {
+  border-color: #3FB950;
+  background-color: #238636;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M2.3 6.35L4.85 8.9L9.8 3.45' stroke='%23FFFDF4' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"),
+    linear-gradient(145deg, #2EA043 0%, #1B6B32 100%);
+  background-size: 11px 11px, 100% 100%;
+}
+#langlang-app.os-root input[type="checkbox"]:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(31, 136, 61, 0.22);
+}
+.os-chk {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 11px 4px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--os-border);
+  background: var(--os-surface);
+  font-size: 12.2px;
+  font-weight: 500;
+  color: var(--os-ink-2);
+  cursor: pointer;
+  user-select: none;
+  transition: background-color .14s ease, border-color .14s ease, color .14s ease;
+}
+.os-chk:hover { border-color: #8FC6A3; background: #F5FBF7; }
+.os-chk:has(input:checked) {
+  background: #ECF8F0;
+  border-color: #8FD1A8;
+  color: #135A31;
+  font-weight: 600;
+}
+#langlang-app.os-root[data-ll-theme="night"] .os-chk:has(input:checked) {
+  background: #142B1E;
+  border-color: #2E7D4A;
+  color: #7EE787;
+}
 
 /* Status Dots & Clean Inline Labels */
 .os-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
@@ -2196,10 +2290,10 @@ table.os-table .r { text-align: right; font-variant-numeric: tabular-nums; }
 }
 .gh-scene-select {
   height: 27px;
-  padding: 0 7px;
+  padding: 0 26px 0 8px;
   border-radius: 6px;
   border: 1px solid var(--os-border);
-  background: var(--os-surface);
+  background-color: var(--os-surface);
   color: var(--os-ink);
   font-size: 11.4px;
   font-weight: 500;
