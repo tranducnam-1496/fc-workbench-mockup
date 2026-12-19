@@ -926,7 +926,7 @@ function resolveMoodOptions(extra = {}) {
   return { tod, hol };
 }
 
-function buildSkyAtmosphere(tod, hol, opts = {}) {
+export function buildSkyAtmosphere(tod, hol, opts = {}) {
   const pal = TIME_PALETTES[tod] || TIME_PALETTES.morning;
   const scroll = Boolean(opts.scrollHills);
   const cavern = Boolean(opts.cavern);
@@ -1022,7 +1022,7 @@ function buildSkyAtmosphere(tod, hol, opts = {}) {
     ${hillBlock}`;
 }
 
-function buildHolidayOverlay(hol) {
+export function buildHolidayOverlay(hol) {
   if (!hol || hol === "normal") return "";
 
   if (hol === "xmas_yearend") {
@@ -1146,7 +1146,7 @@ function buildHolidayOverlay(hol) {
     <circle class="magic-mote d2" cx="692" cy="102" r="3" fill="#7CE0B5"/>`;
 }
 
-function buildSparrowBanner(tagText = "BÁO MỐC", loop = false) {
+export function buildSparrowBanner(tagText = "BÁO MỐC", loop = false) {
   const safeTag = escHtml(tagText.slice(0, 18));
   return `
     <g class="${loop ? "sparrow-loop" : "sparrow-flight"}" transform="translate(0, 18)">
@@ -1164,7 +1164,7 @@ function buildSparrowBanner(tagText = "BÁO MỐC", loop = false) {
     </g>`;
 }
 
-function buildHeroFlag(label = "FC") {
+export function buildHeroFlag(label = "FC") {
   return `
     <path d="M20,6 L18,142" fill="none" stroke="#261F1B" stroke-width="5.2" stroke-linecap="round"/>
     <path d="M20,6 L18,142" fill="none" stroke="#7A5C3E" stroke-width="2.8" stroke-linecap="round"/>

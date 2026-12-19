@@ -8,7 +8,7 @@ import {
   detectHoliday,
   detectTimeOfDay,
   escHtml,
-} from "./characters_and_scenes.js?v=16";
+} from "./characters_and_scenes.js?v=17";
 import {
   AGENT_ROSTER_ADMIN,
   AI_ONE_CLICK_SKILLS,
@@ -46,7 +46,7 @@ import {
   SYNC_JOBS,
   TEAM_PRESENCE,
   UNIFIED_REPORTS_CATALOG,
-} from "./mock_ecosystem_data.js?v=16";
+} from "./mock_ecosystem_data.js?v=17";
 
 const IS_STATIC_DEMO =
   /\.github\.io$/i.test(window.location.hostname) || window.location.protocol === "file:";
@@ -2916,7 +2916,25 @@ function init() {
   $("#os-brand-mark").innerHTML = CHARACTER_BUILDERS.buddha("brand-bd");
   $("#os-brand-mark").addEventListener("click", () => navigate("home", "today"));
 
-  navigate("home", "today");
+  const qs = new URLSearchParams(window.location.search);
+  const qTod = qs.get("tod");
+  const qHol = qs.get("hol");
+  if (qTod && TIME_OF_DAY_META[qTod]) {
+    state.sceneTimeOverride = qTod;
+    if ($("#sel-scene-time")) $("#sel-scene-time").value = qTod;
+  }
+  if (qHol && HOLIDAY_META[qHol]) {
+    state.sceneHolidayOverride = qHol;
+    if ($("#sel-scene-holiday")) $("#sel-scene-holiday").value = qHol;
+  }
+  const initMod = qs.get("mod") || "home";
+  const initTab = qs.get("tab") || (initMod === "home" ? "today" : null);
+  navigate(initMod, initTab);
+  if (qs.get("sceneMenu") === "1") $("#os-scene-menu")?.classList.remove("hidden");
+  const qModal = qs.get("modal");
+  if (qModal) {
+    setTimeout(() => openUnifiedReportModal(qModal), 120);
+  }
 
   const footFc = $("#os-foot-fc-link");
   if (footFc && IS_STATIC_DEMO) {
