@@ -1,0 +1,2424 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>FC Workbench · Hệ Thống Dự Báo Danh Mục Đa Tầng (Mô Phỏng UX)</title>
+  <link rel="stylesheet" href="./static/fonts/fonts.css" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Merienda:wght@600..800&family=Nunito:wght@600..800&display=swap" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* Scoped Langlang Daylight Gouache & Warm Paper Palette (never modifying host root) */
+    #langlang-app {
+      --ll-bg: #F4EFE4;
+      --ll-panel: #FCF9F2;
+      --ll-alt: #F6F0E3;
+      --ll-soft: #EBE2CF;
+      --ll-ink: #261F1B;
+      --ll-ink2: #4A4238;
+      --ll-muted: #6C6356;
+      --ll-line: #D5C8B0;
+      --ll-line-strong: #A99678;
+      --ll-pine: #2D6A4F;
+      --ll-pine-soft: #DFECE4;
+      --ll-cinnabar: #C4452C;
+      --ll-cinnabar-soft: #F9E4DE;
+      --ll-flag: #DC5E32;
+      --ll-ochre: #B87822;
+      --ll-ochre-soft: #F7EBD5;
+      --ll-gold: #E0B046;
+      --ll-indigo: #335C7D;
+      --ll-indigo-soft: #E1ECF5;
+      background-color: var(--ll-bg);
+      background-image:
+        radial-gradient(ellipse at 10% 0%, rgba(127, 191, 190, 0.16) 0%, transparent 44%),
+        radial-gradient(ellipse at 92% 8%, rgba(220, 94, 50, 0.08) 0%, transparent 40%);
+      color: var(--ll-ink);
+      min-height: 100vh;
+    }
+    #langlang-app[data-ll-theme="night"] {
+      --ll-bg: #151815;
+      --ll-panel: #1F241F;
+      --ll-alt: #252B25;
+      --ll-soft: #2E352D;
+      --ll-ink: #EFE7D6;
+      --ll-ink2: #C9BFA9;
+      --ll-muted: #9E9684;
+      --ll-line: #3A4238;
+      --ll-line-strong: #586454;
+      --ll-pine: #57A67A;
+      --ll-pine-soft: #1C3528;
+      --ll-cinnabar: #E6694E;
+      --ll-cinnabar-soft: #3D211C;
+      --ll-flag: #E87446;
+      --ll-ochre: #E5AC4A;
+      --ll-ochre-soft: #3B2E1A;
+      --ll-gold: #F2C45E;
+      --ll-indigo: #76A9D6;
+      --ll-indigo-soft: #1E2E3D;
+    }
+
+    .ll-card {
+      background: var(--ll-panel);
+      border: 1.5px solid var(--ll-line);
+      border-radius: 12px;
+      box-shadow: 0 2px 10px rgba(38, 31, 27, 0.06);
+    }
+    .ll-soft { background: var(--ll-soft); }
+    .ll-alt { background: var(--ll-alt); }
+    .ll-border { border-color: var(--ll-line); }
+    .ll-ink { color: var(--ll-ink); }
+    .ll-ink2 { color: var(--ll-ink2); }
+    .ll-muted { color: var(--ll-muted); }
+    .num { font-variant-numeric: tabular-nums; }
+
+    /* Hand-drawn SVG Icons */
+    .ll-ic { width: 16px; height: 16px; display: inline-block; flex-shrink: 0; vertical-align: -3px; overflow: visible; }
+    .ll-ic-lg { width: 19px; height: 19px; display: inline-block; flex-shrink: 0; vertical-align: -4px; overflow: visible; }
+
+    /* Clean Status Badges */
+    .badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 12px; font-weight: 700;
+      padding: 2px 8px; border-radius: 6px; white-space: nowrap;
+      border: 1.5px solid var(--ll-cinnabar); color: var(--ll-cinnabar); background: var(--ll-cinnabar-soft);
+    }
+    .badge.pine { border-color: var(--ll-pine); color: var(--ll-pine); background: var(--ll-pine-soft); }
+    .badge.ochre { border-color: var(--ll-ochre); color: var(--ll-ochre); background: var(--ll-ochre-soft); }
+    .badge.indigo { border-color: var(--ll-indigo); color: var(--ll-indigo); background: var(--ll-indigo-soft); }
+    .badge.solid { background: var(--ll-cinnabar); color: #FFF8F2; border-color: #261F1B; }
+
+    /* Tactile Buttons (Langlang Wood-Card & Warm Pennant Style) */
+    .tag-btn {
+      position: relative;
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 11px 5px 17px; border-radius: 7px; font-size: 12px; font-weight: 700;
+      border: 1.5px solid #261F1B;
+      background: linear-gradient(180deg, #FAF1DA 0%, #ECD7A8 100%);
+      color: #261F1B;
+      box-shadow: 0 2px 0 #7A5B3E;
+      cursor: pointer; white-space: nowrap; transition: transform .12s, box-shadow .12s, background .14s;
+    }
+    .tag-btn::before {
+      content: ""; position: absolute; left: 6px; top: 50%; transform: translateY(-50%);
+      width: 5.5px; height: 5.5px; border-radius: 999px;
+      background: #C4452C; border: 1.1px solid #261F1B;
+    }
+    #langlang-app[data-ll-theme="night"] .tag-btn {
+      background: linear-gradient(180deg, #3A3429 0%, #2C271E 100%);
+      color: #F4E9D4; border-color: #6B5C45; box-shadow: 0 2px 0 #14120F;
+    }
+    .tag-btn:hover { transform: translateY(-1px); box-shadow: 0 3px 0 #7A5B3E; }
+    .tag-btn:active { transform: translateY(1px); box-shadow: 0 1px 0 #7A5B3E; }
+    .tag-btn.active {
+      background: linear-gradient(180deg, #E26536 0%, #C24628 100%);
+      border-color: #261F1B; color: #FFFDF6;
+      box-shadow: 0 2px 0 #6D2614, inset 0 0 0 1px rgba(246, 214, 134, 0.5);
+    }
+    .tag-btn.active::before { background: #F6D686; }
+    .tag-btn.pine.active {
+      background: linear-gradient(180deg, #3A7E5C 0%, #26593F 100%);
+      box-shadow: 0 2px 0 #153524, inset 0 0 0 1px rgba(246, 214, 134, 0.45);
+    }
+
+    .btn-primary {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      padding: 8px 14px; border-radius: 8px; font-size: 12px; font-weight: 800;
+      border: 2px solid #261F1B; color: #FFFDF6; cursor: pointer;
+      background: linear-gradient(135deg, #E46939 0%, #C65C34 100%);
+      box-shadow: 0 3px 0 #261F1B, inset 0 0 0 1.2px rgba(240, 212, 138, 0.48);
+      transition: transform .12s, box-shadow .12s;
+    }
+    .btn-primary.pine { background: linear-gradient(135deg, #3B7D56 0%, #24573A 100%); }
+    .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 4px 0 #261F1B; }
+    .btn-primary:active { transform: translateY(2px); box-shadow: 0 1px 0 #261F1B; }
+
+    .btn-secondary {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      padding: 7px 13px; border-radius: 7px; font-size: 12px; font-weight: 700;
+      color: var(--ll-ink); cursor: pointer;
+      background: linear-gradient(180deg, #FCF3D9 0%, #ECD6A2 100%);
+      border: 1.5px solid #261F1B; border-left: 6px solid #7A5B3E; border-right: 6px solid #7A5B3E;
+      box-shadow: 0 2px 0 #261F1B;
+      transition: transform .12s;
+    }
+    #langlang-app[data-ll-theme="night"] .btn-secondary {
+      background: linear-gradient(180deg, #393326 0%, #2C271E 100%);
+      color: #F4E9D4; border-left-color: #9A744C; border-right-color: #9A744C;
+    }
+    .btn-secondary:hover { transform: translateY(-1px); }
+
+    /* 3-Step Linear Stepper Cards */
+    .flow-step {
+      background: var(--ll-panel); border: 1.5px solid var(--ll-line-strong); color: var(--ll-ink);
+      border-radius: 12px; box-shadow: 0 2px 0 var(--ll-line); transition: transform .14s, border-color .14s, background .14s;
+    }
+    .flow-step:hover { transform: translateY(-2px); border-color: #261F1B; }
+    .flow-step.active[data-step="1"] { border-color: var(--ll-ochre); background: linear-gradient(180deg, var(--ll-panel), var(--ll-ochre-soft)); box-shadow: 0 0 0 2px rgba(184,120,34,.22); }
+    .flow-step.active[data-step="2"] { border-color: var(--ll-flag); background: linear-gradient(180deg, var(--ll-panel), var(--ll-cinnabar-soft)); box-shadow: 0 0 0 2px rgba(220,94,50,.22); }
+    .flow-step.active[data-step="3"] { border-color: var(--ll-pine); background: linear-gradient(180deg, var(--ll-panel), var(--ll-pine-soft)); box-shadow: 0 0 0 2px rgba(45,106,79,.22); }
+
+    /* 5 Non-Overlapping FC Purpose Cards */
+    .mode-card {
+      background: var(--ll-panel); border: 1.5px solid var(--ll-line); border-radius: 10px;
+      padding: 10px 11px; text-align: left; cursor: pointer;
+      transition: transform .13s, border-color .13s, background .13s;
+    }
+    .mode-card:hover { transform: translateY(-1px); border-color: var(--ll-line-strong); }
+    .mode-card.active {
+      border-color: var(--ll-flag); background: linear-gradient(135deg, var(--ll-panel), var(--ll-ochre-soft));
+      box-shadow: 0 0 0 2px rgba(220,94,50,.22);
+    }
+
+    .hero-paint-wrap { position: relative; overflow: hidden; }
+    .hero-paint-bg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: .30; }
+    #langlang-app[data-ll-theme="night"] .hero-paint-bg { opacity: .16; filter: brightness(.55); }
+
+    .avatar-rig {
+      width: 48px; height: 48px; border-radius: 999px; overflow: hidden; flex-shrink: 0;
+      border: 2px solid #261F1B;
+      background: linear-gradient(180deg, #7FBFBE 0%, #BCE0D9 66%, #95B34F 67%, #608639 100%);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .avatar-rig svg { width: 42px; height: 42px; }
+    .avatar-rig.mini { width: 32px; height: 32px; border-width: 1.5px; }
+    .avatar-rig.mini svg { width: 28px; height: 28px; }
+    .avatar-rig.gourd-bg { background: radial-gradient(circle at 50% 48%, #FFF4C8 0%, #F5D57C 54%, #C98A2B 100%); }
+
+    /* Pipeline DAG Step Cards */
+    .step-node {
+      border: 1.5px solid var(--ll-line-strong); border-radius: 10px; padding: 9px;
+      background: var(--ll-panel); cursor: pointer; transition: transform .13s, box-shadow .13s;
+    }
+    .step-node:hover { transform: translateY(-2px); }
+    .step-node.selected { box-shadow: 0 0 0 2.5px var(--ll-gold); }
+    .step-node.reused { border-color: var(--ll-pine); background: linear-gradient(180deg, var(--ll-panel), var(--ll-pine-soft)); }
+    .step-node.run-next { border-color: var(--ll-ochre); background: linear-gradient(180deg, var(--ll-panel), var(--ll-ochre-soft)); }
+    .step-node.fresh { border-color: var(--ll-cinnabar); background: linear-gradient(180deg, var(--ll-panel), var(--ll-cinnabar-soft)); }
+    .step-node.skip { border-style: dashed; opacity: .66; }
+
+    .fc-hatch { background-image: repeating-linear-gradient(135deg, transparent 0 4px, rgba(38, 31, 27, 0.13) 4px 5.5px); }
+    .fcs-hot { box-shadow: inset 0 0 0 2px var(--ll-cinnabar); font-weight: 800; cursor: pointer; }
+
+    /* ==================== 2D VECTOR SVG SKELETAL RIG ANIMATIONS (60FPS) ==================== */
+    .stage-box {
+      position: relative; overflow: hidden; border-radius: 12px;
+      border: 2px solid #261F1B;
+      background: linear-gradient(180deg, #7FBFBE 0%, #96CBC5 58%, #BCE0D9 100%);
+      box-shadow: 0 3px 0 rgba(38, 31, 27, .14);
+    }
+    #langlang-app[data-ll-theme="night"] .stage-box {
+      background: linear-gradient(180deg, #162426 0%, #202E2C 58%, #1C2B1E 100%);
+    }
+
+    @keyframes rig-walk-body { 0%, 100% { transform: translateY(0) rotate(0deg); } 25% { transform: translateY(-4.5px) rotate(-1.4deg); } 50% { transform: translateY(0) rotate(0deg); } 75% { transform: translateY(-4.5px) rotate(1.4deg); } }
+    @keyframes rig-idle-body { 0%, 100% { transform: translateY(0) scale(1, 1); } 50% { transform: translateY(-2.4px) scale(1.015, .988); } }
+    @keyframes rig-head { 0%, 100% { transform: rotate(-2.2deg); } 50% { transform: rotate(2.4deg); } }
+    @keyframes rig-blink { 0%, 90%, 99%, 100% { transform: scaleY(1); } 94.5% { transform: scaleY(0.08); } }
+    @keyframes rig-leg-a { 0%, 100% { transform: rotate(-22deg); } 50% { transform: rotate(22deg); } }
+    @keyframes rig-leg-b { 0%, 100% { transform: rotate(22deg); } 50% { transform: rotate(-22deg); } }
+    @keyframes rig-trot-a { 0%, 100% { transform: rotate(-18deg); } 50% { transform: rotate(18deg); } }
+    @keyframes rig-trot-b { 0%, 100% { transform: rotate(18deg); } 50% { transform: rotate(-18deg); } }
+    @keyframes rig-arm-a { 0%, 100% { transform: rotate(16deg); } 50% { transform: rotate(-16deg); } }
+    @keyframes rig-arm-b { 0%, 100% { transform: rotate(-14deg); } 50% { transform: rotate(14deg); } }
+    @keyframes rig-idle-arm { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(5deg); } }
+    @keyframes rig-sway { from { transform: rotate(-9deg); } to { transform: rotate(9deg); } }
+    @keyframes rig-ear-l { from { transform: rotate(-10deg); } to { transform: rotate(8deg); } }
+    @keyframes rig-ear-r { from { transform: rotate(10deg); } to { transform: rotate(-8deg); } }
+    @keyframes rig-orb { from { transform: translateY(0) scale(1); } to { transform: translateY(-4.5px) scale(1.07); } }
+    @keyframes rig-cloud { from { transform: scale(1, 1); } to { transform: scale(1.045, .96); } }
+    @keyframes rig-shadow { 0%, 100% { transform: scaleX(1); opacity: .30; } 50% { transform: scaleX(.88); opacity: .18; } }
+
+    .rig-walk-body { transform-box: fill-box; transform-origin: 50% 90%; animation: rig-walk-body .54s ease-in-out infinite; }
+    .rig-idle-body { transform-box: fill-box; transform-origin: 50% 90%; animation: rig-idle-body 2.0s ease-in-out infinite; }
+    .rig-head      { transform-box: fill-box; transform-origin: 50% 85%; animation: rig-head 2.0s ease-in-out -.22s infinite; }
+    .rig-blink     { transform-box: fill-box; transform-origin: 50% 55%; animation: rig-blink 3.8s ease-in-out infinite; }
+    .rig-leg-a     { transform-box: fill-box; transform-origin: 50% 14%; animation: rig-leg-a .54s ease-in-out infinite; }
+    .rig-leg-b     { transform-box: fill-box; transform-origin: 50% 14%; animation: rig-leg-b .54s ease-in-out infinite; }
+    .rig-trot-a    { transform-box: fill-box; transform-origin: 50% 10%; animation: rig-trot-a .50s ease-in-out infinite; }
+    .rig-trot-b    { transform-box: fill-box; transform-origin: 50% 10%; animation: rig-trot-b .50s ease-in-out infinite; }
+    .rig-arm-a     { transform-box: fill-box; transform-origin: 50% 18%; animation: rig-arm-a .54s ease-in-out infinite; }
+    .rig-arm-b     { transform-box: fill-box; transform-origin: 50% 18%; animation: rig-arm-b .54s ease-in-out infinite; }
+    .rig-idle-arm  { transform-box: fill-box; transform-origin: 50% 22%; animation: rig-idle-arm 2.0s ease-in-out -.3s infinite; }
+    .rig-sway      { transform-box: fill-box; transform-origin: var(--ox, 15%) var(--oy, 50%); animation: rig-sway 1.3s ease-in-out infinite alternate; }
+    .rig-ear-l     { transform-box: fill-box; transform-origin: 90% 45%; animation: rig-ear-l .85s ease-in-out infinite alternate; }
+    .rig-ear-r     { transform-box: fill-box; transform-origin: 10% 45%; animation: rig-ear-r .85s ease-in-out infinite alternate; }
+    .rig-orb       { transform-box: fill-box; transform-origin: 50% 50%; animation: rig-orb 1.7s ease-in-out infinite alternate; }
+    .rig-cloud     { transform-box: fill-box; transform-origin: 50% 60%; animation: rig-cloud 2.2s ease-in-out infinite alternate; }
+    .rig-shadow    { transform-box: fill-box; transform-origin: 50% 50%; animation: rig-shadow 2.0s ease-in-out infinite; }
+    .rig-walk-shd  { transform-box: fill-box; transform-origin: 50% 50%; animation: rig-shadow .54s ease-in-out infinite; }
+
+    .p-far { animation: pf 22s linear infinite; }
+    .p-mid { animation: pm 10s linear infinite; }
+    .p-gnd { animation: pg 3.4s linear infinite; }
+    @keyframes pf { from { transform: translateX(0); } to { transform: translateX(-420px); } }
+    @keyframes pm { from { transform: translateX(0); } to { transform: translateX(-420px); } }
+    @keyframes pg { from { transform: translateX(0); } to { transform: translateX(-210px); } }
+
+    .puff { animation: puff .82s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+    .puff.d2 { animation-delay: .27s; } .puff.d3 { animation-delay: .54s; }
+    @keyframes puff { 0% { transform: translate(0,0) scale(.45); opacity: .88; } 100% { transform: translate(34px,-11px) scale(1.55); opacity: 0; } }
+
+    .spark { animation: spk 1.55s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+    .spark.d2 { animation-delay: .42s; } .spark.d3 { animation-delay: .92s; }
+    @keyframes spk { 0% { transform: translateY(8px) scale(.55); opacity: 0; } 25% { opacity: 1; } 100% { transform: translateY(-48px) scale(1.2); opacity: 0; } }
+
+    .flame { animation: flm .32s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center bottom; }
+    .flame.d2 { animation-delay: .12s; }
+    @keyframes flm { from { transform: scaleY(.84) rotate(-3deg); } to { transform: scaleY(1.18) rotate(3deg); } }
+
+    .spin-cw { animation: scw 5.5s linear infinite; transform-box: fill-box; transform-origin: center; }
+    .spin-ccw { animation: sccw 7.5s linear infinite; transform-box: fill-box; transform-origin: center; }
+    @keyframes scw { from { transform: rotate(0); } to { transform: rotate(360deg); } }
+    @keyframes sccw { from { transform: rotate(360deg); } to { transform: rotate(0); } }
+
+    .bead { animation: bslide .62s ease-in-out infinite alternate; }
+    .bead.d2 { animation-delay: .24s; }
+    @keyframes bslide { from { transform: translateX(0); } to { transform: translateX(13px); } }
+
+    .arrow-flight { animation: aflight 2.2s cubic-bezier(.35,.05,.25,1) infinite; transform-box: fill-box; transform-origin: center; }
+    @keyframes aflight {
+      0% { transform: translate(42px, 12px) rotate(-7deg); opacity: 0; }
+      15% { opacity: 1; }
+      70% { transform: translate(-155px, -10px) rotate(2deg); opacity: 1; }
+      100% { transform: translate(-220px, 4px) rotate(6deg); opacity: 0; }
+    }
+
+    .hair-float { animation: hfloat 2.4s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
+    .hair-float.d2 { animation-delay: .5s; } .hair-float.d3 { animation-delay: 1.0s; } .hair-float.d4 { animation-delay: 1.5s; }
+    @keyframes hfloat { 0% { transform: translateY(4px) rotate(-14deg) scale(.94); opacity: .78; } 100% { transform: translateY(-9px) rotate(12deg) scale(1.08); opacity: 1; } }
+
+    .seal-slam { animation: sslam .46s cubic-bezier(.22, 1.38, .36, 1) forwards; }
+    @keyframes sslam { 0% { transform: scale(2.2) rotate(-16deg); opacity: 0; } 100% { transform: scale(1) rotate(-3deg); opacity: 1; } }
+    .shockwave-ring { animation: swring .85s ease-out forwards; transform-box: fill-box; transform-origin: center; }
+    @keyframes swring { 0% { transform: scale(.3); opacity: .95; } 100% { transform: scale(2.4); opacity: 0; } }
+
+    .gourd-glow { animation: gglow 1.05s ease-in-out infinite alternate; }
+    @keyframes gglow {
+      from { box-shadow: 0 0 0 2px rgba(224,176,70,.55), 0 0 12px rgba(224,176,70,.45); transform: rotate(-3deg) scale(1.01); }
+      to { box-shadow: 0 0 0 7px rgba(220,94,50,.22), 0 0 24px rgba(224,176,70,.72); transform: rotate(3deg) scale(1.06); }
+    }
+
+    input[type="range"] { accent-color: var(--ll-pine); }
+    .ll-select, .ll-input {
+      background: var(--ll-panel); color: var(--ll-ink); border: 1.5px solid var(--ll-line-strong);
+      border-radius: 8px; padding: 5px 8px; font-size: 12px;
+    }
+    table.ll-tbl { border-collapse: collapse; width: 100%; font-size: 12px; }
+    table.ll-tbl th {
+      background: var(--ll-soft); color: var(--ll-ink2); font-weight: 700;
+      padding: 6px 8px; text-align: right; border-bottom: 1.5px solid var(--ll-line-strong); white-space: nowrap;
+    }
+    table.ll-tbl th.l, table.ll-tbl td.l { text-align: left; }
+    table.ll-tbl td { padding: 6px 8px; text-align: right; border-bottom: 1px solid var(--ll-soft); white-space: nowrap; }
+    table.ll-tbl tr:hover td { background: var(--ll-alt); }
+
+    /* Offline layout fallback if Tailwind CDN is unavailable */
+    body {
+      font-family: "Be Vietnam Pro", "Segoe UI", Tahoma, sans-serif;
+      margin: 0;
+      -webkit-font-smoothing: antialiased;
+      font-synthesis: none;
+    }
+    button, input, select, textarea, optgroup {
+      font-family: inherit;
+      font-size: inherit;
+      line-height: inherit;
+    }
+    #langlang-app h1 { font-family: "Merienda", "Nunito", "Be Vietnam Pro", sans-serif; font-weight: 700; }
+    #langlang-app h2, #langlang-app h3, #langlang-app .flow-step .text-sm, #langlang-app .tag-btn, #langlang-app .btn-primary, #langlang-app .btn-secondary {
+      font-family: "Nunito", "Be Vietnam Pro", "Segoe UI", sans-serif;
+    }
+    .truncate { line-height: 1.48; padding-top: 1px; }
+    .hidden { display: none !important; }
+    .flex { display: flex; } .flex-col { flex-direction: column; } .flex-wrap { flex-wrap: wrap; }
+    .items-center { align-items: center; } .items-start { align-items: flex-start; }
+    .justify-between { justify-content: space-between; } .justify-end { justify-content: flex-end; }
+    .grid { display: grid; } .gap-1 { gap: 4px; } .gap-1\.5 { gap: 6px; } .gap-2 { gap: 8px; }
+    .gap-2\.5 { gap: 10px; } .gap-3 { gap: 12px; } .gap-4 { gap: 16px; }
+    .w-full { width: 100%; } .min-w-0 { min-width: 0; } .shrink-0 { flex-shrink: 0; } .flex-1 { flex: 1 1 0%; }
+    .p-2 { padding: 8px; } .p-2\.5 { padding: 10px; } .p-3 { padding: 12px; } .p-4 { padding: 16px; }
+    .px-3 { padding-left: 12px; padding-right: 12px; } .px-4 { padding-left: 16px; padding-right: 16px; }
+    .py-1\.5 { padding-top: 6px; padding-bottom: 6px; } .py-2 { padding-top: 8px; padding-bottom: 8px; } .py-2\.5 { padding-top: 10px; padding-bottom: 10px; }
+    .text-xs { font-size: 12px; } .text-sm { font-size: 13.5px; } .text-base { font-size: 15px; } .text-lg { font-size: 18px; }
+    .font-semibold { font-weight: 600; } .font-bold { font-weight: 700; } .font-extrabold { font-weight: 800; }
+    .rounded-lg { border-radius: 9px; } .rounded-xl { border-radius: 12px; } .border { border: 1.5px solid var(--ll-line); }
+    .overflow-x-auto { overflow-x: auto; } .overflow-y-auto { overflow-y: auto; } .overflow-hidden { overflow: hidden; }
+    .grid-cols-1 { grid-template-columns: minmax(0, 1fr); }
+    .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    @media (min-width: 768px) {
+      .md\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .md\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .md\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .md\:grid-cols-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+      .md\:grid-cols-7 { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+    }
+    @media (min-width: 1024px) {
+      .lg\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .lg\:grid-cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    }
+    .space-y-2 > * + * { margin-top: 8px; } .space-y-3 > * + * { margin-top: 12px; } .space-y-4 > * + * { margin-top: 16px; }
+    @media (min-width: 1280px) { #shell-grid:not(.no-ai) { grid-template-columns: minmax(0, 1fr) 380px; } }
+  </style>
+</head>
+<body class="m-0 p-0 text-sm antialiased">
+<!-- F88_RISK_OS_BACK_BAR -->
+<div style="position:sticky;top:0;z-index:90;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 14px;background:#F6F8FA;border-bottom:1px solid #D0D7DE;font-family:'Be Vietnam Pro','Nunito',sans-serif;font-size:12.5px;color:#1F2328">
+  <div style="display:flex;align-items:center;gap:8px">
+    <a href="./index.html" style="display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:6px;border:1px solid #D0D7DE;background:#FFFFFF;color:#008C3C;font-weight:600;text-decoration:none">← Quay về F88 Risk OS tổng thể</a>
+    <span style="color:#59636E">Phân hệ Dự báo Danh mục (FC Workbench · Khối 5 · Bản demo tương tác)</span>
+  </div>
+  <span style="font-size:11.5px;color:#656D76">F88 Risk OS Demo</span>
+</div>
+
+
+<!-- ==================== HAND-INKED SVG ICON SPRITE (LANG-LANG STYLE, ZERO SYSTEM EMOJIS) ==================== -->
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+  <symbol id="ic-gourd" viewBox="0 0 24 24">
+    <path d="M10 3h4M12 3v3" stroke="#261F1B" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="M12 6C8.5 6 7 8 7 10c0 1.4 1 2.4 2.2 3C6.8 14 5.5 16 5.5 18.2 5.5 20.8 8.3 22 12 22s6.5-1.2 6.5-3.8C18.5 16 17.2 14 14.8 13 16 12.4 17 11.4 17 10 17 8 15.5 6 12 6Z" fill="#E4C158" stroke="#261F1B" stroke-width="1.7" stroke-linejoin="round"/>
+    <path d="M8.8 13h6.4M15 13c1.6 1 2 2.4 1.2 3.8" fill="none" stroke="#C4452C" stroke-width="1.8" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="ic-rake" viewBox="0 0 24 24">
+    <path d="M5 20L16 9" stroke="#7A5B3E" stroke-width="2.6" stroke-linecap="round"/>
+    <path d="M5 20L16 9" stroke="#261F1B" stroke-width="1.1" stroke-linecap="round"/>
+    <path d="M12 5l7 7M14 4l3-1M16.5 6.5l3-1M19 9l3-1M17.5 11.5l3-1" fill="none" stroke="#261F1B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="ic-feather-crown" viewBox="0 0 24 24">
+    <path d="M11 13C8 6 4 5 2 9c3-2 6-1 8 5Z" fill="#D8C374" stroke="#261F1B" stroke-width="1.4" stroke-linejoin="round"/>
+    <path d="M13 13c3-7 7-8 9-4-3-2-6-1-8 5Z" fill="#D8C374" stroke="#261F1B" stroke-width="1.4" stroke-linejoin="round"/>
+    <path d="M7 18l1.5-5 3.5 2 3.5-2L17 18Z" fill="#C4452C" stroke="#261F1B" stroke-width="1.5" stroke-linejoin="round"/>
+    <rect x="6" y="17.5" width="12" height="3.2" rx="1.2" fill="#E0B046" stroke="#261F1B" stroke-width="1.4"/>
+  </symbol>
+  <symbol id="ic-staff" viewBox="0 0 24 24">
+    <path d="M4 20L20 4" stroke="#261F1B" stroke-width="5.2" stroke-linecap="round"/>
+    <path d="M4 20L20 4" stroke="#8A6340" stroke-width="2.8" stroke-linecap="round"/>
+    <path d="M6.5 17.5l2-2M15.5 8.5l2-2" stroke="#E6B846" stroke-width="3.4" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="ic-bale" viewBox="0 0 24 24">
+    <rect x="3" y="6" width="18" height="14" rx="3" fill="#7A7245" stroke="#261F1B" stroke-width="1.7"/>
+    <path d="M3 11h18M3 15.5h18M9 6v14M15 6v14" stroke="#261F1B" stroke-width="1.3"/>
+    <circle cx="12" cy="4.5" r="2" fill="#B89B58" stroke="#261F1B" stroke-width="1.3"/>
+  </symbol>
+  <symbol id="ic-target" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="9" fill="#FAF1DA" stroke="#261F1B" stroke-width="1.7"/>
+    <circle cx="12" cy="12" r="5" fill="#F7D9A0" stroke="#C4452C" stroke-width="1.6"/>
+    <circle cx="12" cy="12" r="2" fill="#C4452C"/>
+  </symbol>
+  <symbol id="ic-lotus-hat" viewBox="0 0 24 24">
+    <path d="M4 17L2.5 9l4 2.5L8.5 6l2.5 4.5L12 4.5l1 6L15.5 6l2 5.5 4-2.5L20 17Z" fill="#C84B35" stroke="#261F1B" stroke-width="1.5" stroke-linejoin="round"/>
+    <rect x="4" y="16" width="16" height="3.5" rx="1.2" fill="#E0B046" stroke="#261F1B" stroke-width="1.4"/>
+  </symbol>
+  <symbol id="ic-tag" viewBox="0 0 24 24">
+    <path d="M12 2v3" stroke="#C4452C" stroke-width="2" stroke-linecap="round"/>
+    <rect x="6" y="5" width="12" height="16" rx="2.5" fill="#E2BF78" stroke="#261F1B" stroke-width="1.7"/>
+    <circle cx="12" cy="8.2" r="1.4" fill="#C4452C" stroke="#261F1B" stroke-width="1"/>
+    <path d="M9.5 12h5M9.5 15.2h5M12 12v6" stroke="#261F1B" stroke-width="1.4" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="ic-flag" viewBox="0 0 24 24">
+    <path d="M5 3v19" stroke="#261F1B" stroke-width="2.6" stroke-linecap="round"/>
+    <path d="M6 5h14l-2.5 5 2.5 5H6Z" fill="#DC5E32" stroke="#261F1B" stroke-width="1.6" stroke-linejoin="round"/>
+    <circle cx="11.5" cy="10" r="2" fill="#F6D686"/>
+  </symbol>
+  <symbol id="ic-scroll" viewBox="0 0 24 24">
+    <rect x="5" y="5" width="14" height="14" rx="2" fill="#F8EAC2" stroke="#261F1B" stroke-width="1.6"/>
+    <rect x="2.5" y="3.5" width="3.2" height="17" rx="1.4" fill="#7A5B3E" stroke="#261F1B" stroke-width="1.4"/>
+    <rect x="18.3" y="3.5" width="3.2" height="17" rx="1.4" fill="#7A5B3E" stroke="#261F1B" stroke-width="1.4"/>
+    <path d="M8.5 9.5h7M8.5 13h5" stroke="#261F1B" stroke-width="1.4" stroke-linecap="round"/>
+    <rect x="13" y="13.5" width="3.5" height="3.5" rx=".6" fill="#C4452C"/>
+  </symbol>
+  <symbol id="ic-cauldron" viewBox="0 0 24 24">
+    <path d="M5 9h14c.4 5.5-2.5 9-7 9s-7.4-3.5-7-9Z" fill="#37332F" stroke="#261F1B" stroke-width="1.6"/>
+    <ellipse cx="12" cy="9" rx="7" ry="2" fill="#E0B046" stroke="#261F1B" stroke-width="1.4"/>
+    <path d="M8 21c1-2.5 2-2.5 2.5 0M11.5 21c1-3.2 2-3.2 2.5 0M15 21c1-2.5 2-2.5 2.5 0" fill="none" stroke="#DC5E32" stroke-width="1.8" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="ic-arrow-feather" viewBox="0 0 24 24">
+    <path d="M4 20L19 5" stroke="#261F1B" stroke-width="2" stroke-linecap="round"/>
+    <polygon points="21,3 14.5,4.8 19.2,9.5" fill="#7E8686" stroke="#261F1B" stroke-width="1.4" stroke-linejoin="round"/>
+    <path d="M3 16l4 1-1 4-4-1Z" fill="#DC5E32" stroke="#261F1B" stroke-width="1.3" stroke-linejoin="round"/>
+    <path d="M6.5 13.5l3.5 1-.8 3.5" fill="#E0B046" stroke="#261F1B" stroke-width="1.2" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="ic-check" viewBox="0 0 24 24">
+    <rect x="4" y="4" width="16" height="16" rx="3" fill="#2D6A4F" stroke="#261F1B" stroke-width="1.6"/>
+    <path d="M8.5 12l2.4 2.4L15.8 9.4" fill="none" stroke="#FFFDF6" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="ic-stress" viewBox="0 0 24 24">
+    <path d="M13 3L5 13h6l-1 8 9-11h-6l0-7Z" fill="#E0B046" stroke="#261F1B" stroke-width="1.6" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="ic-sun-hill" viewBox="0 0 24 24">
+    <circle cx="16.5" cy="7.5" r="3.5" fill="#F2C85B" stroke="#261F1B" stroke-width="1.4"/>
+    <path d="M3 18c4-5 9-6 18-2v4H3Z" fill="#95B34F" stroke="#261F1B" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M4 11c2-2 5-2 7 0 2-1 4 0 4 2H4Z" fill="#F3F8F3" stroke="#261F1B" stroke-width="1.2" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="ic-campfire" viewBox="0 0 24 24">
+    <path d="M12 4c3 3.5 5 6.5 5 10a5 5 0 0 1-10 0c0-3.5 2-6.5 5-10Z" fill="#DC5E32" stroke="#261F1B" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M12 9c1.6 2 2.5 3.6 2.5 5.4a2.5 2.5 0 0 1-5 0c0-1.8.9-3.4 2.5-5.4Z" fill="#F6D05C"/>
+    <path d="M5 20l14-2M5 18l14 2" stroke="#7A5B3E" stroke-width="2.4" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="ic-spark" viewBox="0 0 24 24">
+    <path d="M12 3l2 6.5L20.5 12 14 14.5 12 21l-2-6.5L3.5 12 10 9.5 12 3Z" fill="#F4CE5C" stroke="#261F1B" stroke-width="1.5" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="ic-chart" viewBox="0 0 24 24">
+    <path d="M4 19h16M7 16v-5M12 16V7M17 16v-8" stroke="#261F1B" stroke-width="2.2" stroke-linecap="round"/>
+    <circle cx="7" cy="10" r="1.5" fill="#2D6A4F"/><circle cx="12" cy="6" r="1.5" fill="#DC5E32"/><circle cx="17" cy="7" r="1.5" fill="#335C7D"/>
+  </symbol>
+</svg>
+
+<div id="langlang-app" data-ll-theme="xuan" class="min-w-0">
+
+  <!-- ==================== STICKY HEADER + DYNAMIC SCOPE BAR ==================== -->
+  <header class="sticky top-0 z-30 border-b ll-border shadow-sm" style="background:var(--ll-panel)">
+    <div class="hero-paint-wrap px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 border-b ll-border" style="background:linear-gradient(95deg, #EBF5F2 0%, var(--ll-panel) 52%, #F6ECD4 100%)">
+      <svg class="hero-paint-bg" viewBox="0 0 1200 110" preserveAspectRatio="none" aria-hidden="true">
+        <rect width="1200" height="110" fill="#7FBFBE"/>
+        <path d="M-10,92 C90,42 210,32 320,62 C410,18 540,8 660,44 C780,6 960,2 1210,36 V110 H-10 Z" fill="#F3F8F3"/>
+        <path d="M220,104 C360,54 520,46 680,70 C840,40 1020,42 1210,66 V110 H220 Z" fill="#D2E3DB"/>
+        <path d="M680,105 C790,52 920,44 1030,68 C1100,48 1160,52 1210,64 V110 H680 Z" fill="#88A5A1" opacity=".7"/>
+        <path d="M0,88 Q300,72 620,86 Q930,98 1200,80 V110 H0 Z" fill="#95B34F"/>
+      </svg>
+
+      <div class="relative z-10 flex items-center gap-3 min-w-0">
+        <div id="rig-hdr-boar" class="avatar-rig" title="Tiểu Trư Yêu · FC Workbench"></div>
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="text-base font-extrabold tracking-tight m-0 ll-ink">FC Workbench · Dự Báo Danh Mục Đa Tầng</h1>
+            <span class="badge ochre"><svg class="ll-ic"><use href="#ic-flag"/></svg> Phong cách Núi Lãng Lãng</span>
+            <span id="hdr-horizon-badge" class="badge pine">Kỳ FC: Năm tài chính 2027</span>
+          </div>
+          <p class="text-xs ll-ink2 m-0">Luồng 3 bước rõ ràng: <b>1. Mục đích &amp; Cấu hình</b> → <b>2. Thực thi &amp; Kế thừa</b> → <b>3. Báo cáo &amp; Đối chiếu</b> · Hỗ trợ mọi kỳ dự báo &amp; mọi bộ chiều Layer</p>
+        </div>
+      </div>
+
+      <div class="relative z-10 flex flex-wrap items-center gap-2">
+        <button id="btn-theme" class="tag-btn"><svg class="ll-ic"><use href="#ic-campfire"/></svg> Chế độ tối</button>
+        <button id="btn-toggle-ai" class="tag-btn active"><svg class="ll-ic"><use href="#ic-gourd"/></svg> Trợ lý AI</button>
+      </div>
+    </div>
+
+    <!-- General-Purpose Dynamic Scope Bar (NOT hardcoded to 2027 or 1 Layer) -->
+    <div class="px-4 py-2 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs ll-alt">
+      <label class="flex items-center gap-1.5 font-semibold ll-ink2">
+        Bộ chiều Layer
+        <select id="ctx-schema" class="ll-select">
+          <option value="std">Danh mục chuẩn (Tài sản × KH × Loại HĐ)</option>
+          <option value="nguon_kh">Nguồn KH &amp; Đối tác (fc_nguon_kh)</option>
+          <option value="vung">Phân tích Vùng × Phân khúc (area_pack)</option>
+          <option value="par30">Chuyên đề PAR30 (fc_par30)</option>
+          <option value="cube">Cơ cấu chi tiết (Gói vay × Score × LTV)</option>
+        </select>
+      </label>
+
+      <label class="flex items-center gap-1.5 font-semibold ll-ink2">
+        Snapshot
+        <select id="ctx-snapshot" class="ll-select">
+          <option value="202611">202611 (Actual gần nhất)</option>
+          <option value="202612">202612 (Tháng actual mới)</option>
+          <option value="202605">202605 (Lùi 6T chạy Backtest)</option>
+        </select>
+      </label>
+
+      <label class="flex items-center gap-1.5 font-semibold ll-ink2">
+        Khung kỳ FC
+        <select id="ctx-horizon" class="ll-select">
+          <option value="fy2027">Năm tài chính 2027 (202612–202712)</option>
+          <option value="roll12">Rolling 12 tháng tới (T+1 → T+12)</option>
+          <option value="multi2728">Đa năm 2027–2028 (có Carry)</option>
+          <option value="bt6">Backtest 6 tháng (202606–202611)</option>
+        </select>
+      </label>
+
+      <label class="flex items-center gap-1.5 font-semibold ll-ink2">
+        Phạm vi sổ
+        <select id="ctx-scope" class="ll-select">
+          <option value="both">Tổng (Open Balance + Giải ngân mới)</option>
+          <option value="ob">Chỉ dư nợ hiện hữu (Open Balance)</option>
+          <option value="nd">Chỉ giải ngân mới (New Disbur)</option>
+        </select>
+      </label>
+
+      <label class="flex items-center gap-1.5 font-semibold ll-ink2">
+        Run nền
+        <select id="ctx-resume" class="ll-select">
+          <option value="v24">v24 · 261215 (NetWO 11.60%)</option>
+          <option value="b5">b5 · 261205 (Base tự nhiên)</option>
+          <option value="">Không kế thừa (Chạy từ đầu)</option>
+        </select>
+      </label>
+
+      <label class="flex items-center gap-1.5 font-semibold ll-ink2">
+        Mốc kỳ vọng / KH
+        <select id="ctx-plan" class="ll-select">
+          <option value="kb2">KB2 13600 (KH Công ty)</option>
+          <option value="kb1">KB1 13080</option>
+          <option value="bod">KB3 BOD</option>
+          <option value="custom">Mục tiêu tự nhập</option>
+          <option value="none">Không gắn KH (Chỉ so Lịch sử)</option>
+        </select>
+      </label>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN 2-COLUMN SHELL ==================== -->
+  <div id="shell-grid" class="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_380px] gap-4 p-4 max-w-[1600px] mx-auto">
+
+    <!-- LEFT / MAIN WORKBENCH -->
+    <div class="space-y-4 min-w-0">
+
+      <!-- 3-STEP LINEAR WORKFLOW NAVIGATION (ZERO DUPLICATE NAV BARS) -->
+      <nav class="grid grid-cols-1 md:grid-cols-3 gap-3" aria-label="Luồng 3 bước FC">
+        <button class="flow-step active p-3 flex items-center gap-3 text-left cursor-pointer" data-step="1">
+          <div id="rig-step-1" class="avatar-rig"></div>
+          <div class="min-w-0">
+            <div class="text-xs font-bold uppercase tracking-wide flex items-center gap-1" style="color:var(--ll-ochre)">
+              <svg class="ll-ic"><use href="#ic-target"/></svg> Bước 1 · Chuẩn bị
+            </div>
+            <div class="text-sm font-extrabold truncate ll-ink">Mục Đích &amp; Cấu Hình FC</div>
+            <div class="text-xs ll-muted truncate">Roll · Phasing mục tiêu · Replay · Stress · Kiểm tra</div>
+          </div>
+        </button>
+
+        <button class="flow-step p-3 flex items-center gap-3 text-left cursor-pointer" data-step="2">
+          <div id="rig-step-2" class="avatar-rig"></div>
+          <div class="min-w-0">
+            <div class="text-xs font-bold uppercase tracking-wide flex items-center gap-1" style="color:var(--ll-flag)">
+              <svg class="ll-ic"><use href="#ic-staff"/></svg> Bước 2 · Chạy mô hình
+            </div>
+            <div class="text-sm font-extrabold truncate ll-ink">Thực Thi &amp; Kế Thừa Step</div>
+            <div class="text-xs ll-muted truncate">Tự chọn Replay 35s / Kế thừa / Chạy đủ 7 bước</div>
+          </div>
+        </button>
+
+        <button class="flow-step p-3 flex items-center gap-3 text-left cursor-pointer" data-step="3">
+          <div id="rig-step-3" class="avatar-rig"></div>
+          <div class="min-w-0">
+            <div class="text-xs font-bold uppercase tracking-wide flex items-center gap-1" style="color:var(--ll-pine)">
+              <svg class="ll-ic"><use href="#ic-chart"/></svg> Bước 3 · Phân tích
+            </div>
+            <div class="text-sm font-extrabold truncate ll-ink">Báo Cáo &amp; Đối Chiếu Đa Chiều</div>
+            <div class="text-xs ll-muted truncate">So Lịch sử · Kỳ vọng · Kịch bản theo mọi Layer</div>
+          </div>
+        </button>
+      </nav>
+
+      <!-- COMPACT MINI PROGRESS BAR (Shown on Step 1 & Step 3 so tables/forms stay calm & focused) -->
+      <div id="mini-stage-bar" class="ll-card px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div id="rig-mini-runner" class="avatar-rig mini"></div>
+          <div class="min-w-0">
+            <span class="font-extrabold ll-ink" id="mini-route-label">Tự định tuyến chạy: Replay nhanh (~35 giây) trên nền v24</span>
+            <span class="ll-muted ml-2" id="mini-route-sub">Chỉ đổi hệ số giả định, không cần chạy lại Historical / Baseline</span>
+          </div>
+        </div>
+        <button id="btn-pop-stage" class="tag-btn"><svg class="ll-ic"><use href="#ic-flag"/></svg> Mở khung hoạt cảnh</button>
+      </div>
+
+      <!-- FULL CARTOON EXECUTION STAGE (Auto-expanded on Step 2, collapsible elsewhere) -->
+      <section id="stage-panel" class="stage-box hidden">
+        <div class="relative z-10 flex flex-wrap items-center justify-between gap-2 px-3.5 pt-2.5 pb-1">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="inline-flex items-center gap-1.5 text-xs font-extrabold px-2.5 py-1 rounded-lg border-[1.5px] border-[#261F1B]" style="background:rgba(252,248,240,.94);color:#261F1B" id="stage-badge"></span>
+            <span id="stage-seal-slot"></span>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <button class="tag-btn scene-btn active" data-scene="quickwin"><svg class="ll-ic"><use href="#ic-arrow-feather"/></svg> Replay 35s</button>
+            <button class="tag-btn scene-btn" data-scene="engine"><svg class="ll-ic"><use href="#ic-flag"/></svg> Chạy Engine 7 bước</button>
+            <button class="tag-btn scene-btn" data-scene="solver"><svg class="ll-ic"><use href="#ic-cauldron"/></svg> Giải Phasing / Stress</button>
+            <button class="tag-btn scene-btn" data-scene="gate"><svg class="ll-ic"><use href="#ic-check"/></svg> Kiểm 14 chuẩn FCS</button>
+          </div>
+        </div>
+        <div id="stage-svg-host" class="w-full h-[156px] relative"></div>
+        <div class="relative z-10 flex flex-wrap items-center justify-between gap-2 px-3.5 py-1.5 text-xs font-semibold" style="background:rgba(252,248,240,.86);color:#261F1B;border-top:1px solid rgba(38,31,27,.2)">
+          <span id="stage-caption"></span>
+          <div class="flex items-center gap-3">
+            <button id="btn-trigger-done" class="inline-flex items-center gap-1 font-extrabold cursor-pointer underline" style="color:#C4452C">
+              <svg class="ll-ic"><use href="#ic-check"/></svg> Mô phỏng hoàn tất
+            </button>
+            <button id="btn-hide-stage" class="underline ll-muted cursor-pointer">Thu gọn</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           STEP 1: MỤC ĐÍCH & CẤU HÌNH FC (5 NON-OVERLAPPING MODES)
+           ================================================================ -->
+      <section id="pane-step-1" class="space-y-4">
+        <!-- 5 FC Purpose Selector -->
+        <div class="ll-card p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-extrabold m-0 ll-ink">Chọn 1 Mục Đích Chạy FC</h2>
+              <p class="text-xs ll-muted m-0">Mỗi mục đích chỉ hiển thị đúng bộ tham số và module tương ứng trong repo — tránh rối và chồng lấn tính năng.</p>
+            </div>
+            <span id="mode-module-badge" class="badge indigo">Module: theta_target.py · plan_solver.py</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
+            <button class="mode-card" data-mode="roll">
+              <div class="flex items-center gap-1.5 font-extrabold text-xs ll-ink"><svg class="ll-ic"><use href="#ic-sun-hill"/></svg> 1. Roll tự nhiên</div>
+              <div class="text-xs ll-muted mt-1 leading-snug">Dự báo trôi tự nhiên từ hiện trạng hoặc Backtest lùi M-6</div>
+            </button>
+            <button class="mode-card active" data-mode="phasing">
+              <div class="flex items-center gap-1.5 font-extrabold text-xs ll-ink"><svg class="ll-ic"><use href="#ic-target"/></svg> 2. Phasing mục tiêu</div>
+              <div class="text-xs ll-muted mt-1 leading-snug">Từ mục tiêu NetWO / WO / DPD0 giải ngược đường tháng</div>
+            </button>
+            <button class="mode-card" data-mode="replay">
+              <div class="flex items-center gap-1.5 font-extrabold text-xs ll-ink"><svg class="ll-ic"><use href="#ic-rake"/></svg> 3. Replay kịch bản</div>
+              <div class="text-xs ll-muted mt-1 leading-snug">Chỉnh hệ số thành phần &amp; bật/tắt lớp rule rr_adjust</div>
+            </button>
+            <button class="mode-card" data-mode="stress">
+              <div class="flex items-center gap-1.5 font-extrabold text-xs ll-ink"><svg class="ll-ic"><use href="#ic-stress"/></svg> 4. Stress Test</div>
+              <div class="text-xs ll-muted mt-1 leading-snug">Cú sốc Macro, độ nhạy từng driver &amp; siết danh mục</div>
+            </button>
+            <button class="mode-card" data-mode="audit">
+              <div class="flex items-center gap-1.5 font-extrabold text-xs ll-ink"><svg class="ll-ic"><use href="#ic-check"/></svg> 5. Kiểm tra Run</div>
+              <div class="text-xs ll-muted mt-1 leading-snug">Kiểm rule ăn không, quét MOB bất thường &amp; giải thích WO</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- MODE 1 PANEL: ROLL TỰ NHIÊN / BACKTEST -->
+        <div class="mode-pane hidden ll-card p-4 space-y-3" id="mp-roll">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-dashed ll-border">
+            <h3 class="text-sm font-extrabold m-0">Cấu Hình FC Roll Tự Nhiên Từ Hiện Trạng / Backtest</h3>
+            <span class="badge pine">port_plan.py · kb_troi.py · fc_variance.py</span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+            <div class="p-3 rounded-lg border ll-border ll-alt space-y-2">
+              <div class="font-bold ll-ink">1. Nền Baseline &amp; Nhóm MOB</div>
+              <label class="block">Cửa sổ lịch sử (Baseline window):
+                <select class="ll-select w-full mt-1">
+                  <option>6–10 tháng gần nhất (Chuẩn hiện hành)</option>
+                  <option>12 tháng gần nhất</option>
+                  <option>Giữ nguyên Baseline từ Run nền</option>
+                </select>
+              </label>
+              <label class="block">Nhóm MOB áp dụng:
+                <select id="roll-mob-sel" class="ll-select w-full mt-1">
+                  <option value="mob24">Chuẩn 0–23 từng MOB, 24++ (cap_mob = 24)</option>
+                  <option value="mob_chg">Đổi cấu trúc nhóm MOB (cần chạy lại B2–B4)</option>
+                </select>
+              </label>
+            </div>
+            <div class="p-3 rounded-lg border ll-border ll-alt space-y-2">
+              <div class="font-bold ll-ink">2. Thành phần mô hình (<code>model_settings</code>)</div>
+              <label class="flex items-center gap-2"><input type="checkbox" checked> Mùa vụ + Tết di động (<code>rr_seasonality</code>)</label>
+              <label class="flex items-center gap-2"><input type="checkbox"> Áp điều chỉnh tay (<code>rr_adjust</code> — tắt nếu chạy thuần tự nhiên)</label>
+              <label class="flex items-center gap-2"><input type="checkbox" checked> Cohort Curve Adjust</label>
+              <label class="flex items-center gap-2"><input type="checkbox"> Chế độ Backtest lùi 6T + chạy <code>fc_variance.py</code></label>
+            </div>
+            <div class="p-3 rounded-lg border ll-border ll-alt space-y-2">
+              <div class="font-bold ll-ink">3. Kiểm tra đầu vào trước kỳ mới</div>
+              <div class="p-2 rounded border ll-border" style="background:var(--ll-pine-soft)">
+                <b>Checklist Snapshot mới:</b> Khi chuyển sang tháng actual mới hoặc đổi Group-by, hệ thống tự nhắc chạy <code>mob_behavior.py precheck</code> &amp; <code>maturity</code> trước khi chạy bước 1.
+              </div>
+              <label class="flex items-center gap-2"><input type="checkbox" checked> Bật đủ 4 cổng kiểm chuẩn FCS</label>
+            </div>
+          </div>
+        </div>
+
+        <!-- MODE 2 PANEL: PHASING TỪ MỤC TIÊU CỤ THỂ (DEFAULT ACTIVE) -->
+        <div class="mode-pane ll-card p-4 space-y-3" id="mp-phasing">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-dashed ll-border">
+            <div>
+              <h3 class="text-sm font-extrabold m-0">Phasing &amp; Giải Ngược Hệ Số Từ Mục Tiêu Cụ Thể</h3>
+              <p class="text-xs ll-muted m-0">Nhập mục tiêu kỳ dự báo (bất kỳ năm/quý nào) → Bộ giải tự tính đường Phasing tháng và bộ hệ số thành phần nằm trong biên lịch sử.</p>
+            </div>
+            <span class="badge ochre">plan_solver.py · theta_target.py · tune_feasible.py</span>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <!-- Left: Target Inputs & Phasing Rules -->
+            <div class="lg:col-span-6 space-y-3 text-xs">
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                <label class="p-2.5 rounded-lg border ll-border ll-alt block">
+                  <span class="ll-muted font-semibold">Mục tiêu %NetWO / end</span>
+                  <input id="inp-tgt-netwo" type="number" step="0.1" value="11.6" class="ll-input w-full mt-1 font-extrabold num" />
+                </label>
+                <label class="p-2.5 rounded-lg border ll-border ll-alt block">
+                  <span class="ll-muted font-semibold">Dư nợ B0 cuối kỳ (tỷ)</span>
+                  <input id="inp-tgt-dpd0" type="number" step="100" value="13600" class="ll-input w-full mt-1 font-extrabold num" />
+                </label>
+                <label class="p-2.5 rounded-lg border ll-border ll-alt block">
+                  <span class="ll-muted font-semibold">Roll B3→B4 BQ (%)</span>
+                  <input id="inp-tgt-r34" type="number" step="0.5" value="68.0" class="ll-input w-full mt-1 font-extrabold num" />
+                </label>
+                <label class="p-2.5 rounded-lg border ll-border ll-alt block">
+                  <span class="ll-muted font-semibold">Thu hồi Recovery (tỷ)</span>
+                  <input id="inp-tgt-rec" type="number" step="10" value="600" class="ll-input w-full mt-1 font-extrabold num" />
+                </label>
+                <label class="p-2.5 rounded-lg border ll-border ll-alt block">
+                  <span class="ll-muted font-semibold">Khóa cứng tháng (keep)</span>
+                  <input id="inp-tgt-keep" type="text" value="T2 (Tết), T3" class="ll-input w-full mt-1 font-semibold" />
+                </label>
+                <label class="p-2.5 rounded-lg border ll-border ll-alt block">
+                  <span class="ll-muted font-semibold">Biên giải ngân (GN)</span>
+                  <select id="inp-tgt-gnmode" class="ll-select w-full mt-1">
+                    <option value="band">Linh hoạt ±15% KH</option>
+                    <option value="fixed">Cố định 100% GN KH</option>
+                    <option value="mix">Tối ưu cơ cấu Mix</option>
+                  </select>
+                </label>
+              </div>
+
+              <div class="space-y-1.5">
+                <div class="font-bold ll-ink2">Quy tắc phân bổ đường Phasing theo tháng:</div>
+                <div class="grid grid-cols-2 gap-2">
+                  <label class="p-2 rounded-lg border ll-border ll-alt flex items-center gap-2 cursor-pointer">
+                    <input type="radio" name="phasing-rule" value="seasonal" checked> <span><b>Theo mùa vụ + Tết</b><br><span class="ll-muted">Giữ hình dạng regARIMA</span></span>
+                  </label>
+                  <label class="p-2 rounded-lg border ll-border ll-alt flex items-center gap-2 cursor-pointer">
+                    <input type="radio" name="phasing-rule" value="plan"> <span><b>Bám sát đường KH</b><br><span class="ll-muted">Theo từng tháng file KH</span></span>
+                  </label>
+                  <label class="p-2 rounded-lg border ll-border ll-alt flex items-center gap-2 cursor-pointer">
+                    <input type="radio" name="phasing-rule" value="band"> <span><b>Kẹp biên lịch sử quý 24T</b><br><span class="ll-muted">Không vượt [Min, Max]</span></span>
+                  </label>
+                  <label class="p-2 rounded-lg border ll-border ll-alt flex items-center gap-2 cursor-pointer">
+                    <input type="radio" name="phasing-rule" value="late"> <span><b>Dồn cải thiện nửa cuối kỳ</b><br><span class="ll-muted">Giai đoạn đầu sát thực tế</span></span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: Solved Phasing Preview + Component Rates Table -->
+            <div class="lg:col-span-6 space-y-2.5 text-xs">
+              <div class="p-3 rounded-lg border ll-border ll-alt">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="font-bold ll-ink">Đường Phasing RFW B0→B1 giải ra (so với Biên lịch sử 24T)</span>
+                  <span class="badge pine" id="ph-status-badge">Trong biên lịch sử (12/12T)</span>
+                </div>
+                <svg id="svg-phasing-solve" viewBox="0 0 430 128" class="w-full h-auto"></svg>
+                <div class="flex flex-wrap gap-3 mt-1 ll-muted">
+                  <span><b style="color:#2D6A4F">━━</b> Phasing vừa giải</span>
+                  <span><b style="color:#8C8375">- - -</b> Đường nền hiện trạng</span>
+                  <span><b style="color:#E0B046">■</b> Dải biên lịch sử [Min–Max 24T]</span>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <div class="p-2 rounded-lg border ll-border ll-alt">
+                  <div class="ll-muted">RFW B0→B1 cần</div>
+                  <div class="text-sm font-extrabold num" id="ph-out-rfw">3.10%</div>
+                </div>
+                <div class="p-2 rounded-lg border ll-border ll-alt">
+                  <div class="ll-muted">TĐH / RollB1 ngầm</div>
+                  <div class="text-sm font-extrabold num" id="ph-out-ops">88.4% · 26.7%</div>
+                </div>
+                <div class="p-2 rounded-lg border ll-border ll-alt">
+                  <div class="ll-muted">New WO kỳ FC</div>
+                  <div class="text-sm font-extrabold num" id="ph-out-nw">2,620 tỷ</div>
+                </div>
+                <div class="p-2 rounded-lg border ll-border ll-alt">
+                  <div class="ll-muted">GN cần thiết</div>
+                  <div class="text-sm font-extrabold num" id="ph-out-gn">33,242 tỷ</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- MODE 3 PANEL: REPLAY & TINH CHỈNH HỆ SỐ THÀNH PHẦN -->
+        <div class="mode-pane hidden ll-card p-4 space-y-3" id="mp-replay">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-dashed ll-border">
+            <div>
+              <h3 class="text-sm font-extrabold m-0">Replay Kịch Bản &amp; Tinh Chỉnh Hệ Số Thành Phần</h3>
+              <p class="text-xs ll-muted m-0">Điều chỉnh trực tiếp từng đòn bẩy và bật/tắt các lớp <code>rr_adjust</code> trên nền Run gốc (sai số so với Engine &lt; 10⁻¹²).</p>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button class="tag-btn active rp-seg" data-seg="ALL">Toàn DM</button>
+              <button class="tag-btn rp-seg" data-seg="2W">Nhánh 2W</button>
+              <button class="tag-btn rp-seg" data-seg="4W">Nhánh 4W</button>
+              <button id="btn-reset-replay" class="text-xs underline font-semibold cursor-pointer ll-muted ml-2">Đặt lại 0%</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 text-xs">
+            <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div class="p-2.5 rounded-lg border ll-border ll-alt space-y-1.5">
+                <div class="flex justify-between font-bold"><span>RFW B0→B1 (REL)</span><span id="val-rfw" class="num" style="color:var(--ll-cinnabar)">0% (3.10%)</span></div>
+                <input id="sl-rfw" type="range" min="-20" max="20" step="1" value="0" class="w-full" />
+                <div class="flex justify-between ll-muted"><span>TĐH ngầm: <b id="val-tdh" class="num ll-ink">88.4%</b></span><span>RollB1: <b id="val-rb1" class="num ll-ink">26.7%</b></span></div>
+              </div>
+              <div class="p-2.5 rounded-lg border ll-border ll-alt space-y-1.5">
+                <div class="flex justify-between font-bold"><span>Roll B3→B4 (WO)</span><span id="val-r34" class="num" style="color:var(--ll-ochre)">0% (69.5%)</span></div>
+                <input id="sl-r34" type="range" min="-15" max="15" step="1" value="0" class="w-full" />
+                <div class="ll-muted">Biên thử thường dùng: 66.5% – 72.0%</div>
+              </div>
+              <div class="p-2.5 rounded-lg border ll-border ll-alt space-y-1.5">
+                <div class="flex justify-between font-bold"><span>Exit B0 / Close (≈ %PAID)</span><span id="val-exit" class="num" style="color:var(--ll-pine)">0% (19.0%)</span></div>
+                <input id="sl-exit" type="range" min="-15" max="15" step="1" value="0" class="w-full" />
+                <div class="ll-muted">Tự động trừ MOB đáo hạn theo chuẩn FCS-06</div>
+              </div>
+              <div class="p-2.5 rounded-lg border ll-border ll-alt space-y-1.5">
+                <div class="flex justify-between font-bold"><span>Giải ngân mới (<code>disbur_adjust</code>)</span><span id="val-gn" class="num" style="color:var(--ll-indigo)">0% (33,242 tỷ)</span></div>
+                <input id="sl-gn" type="range" min="-25" max="20" step="1" value="0" class="w-full" />
+                <div class="ll-muted">Giữ nguyên cơ cấu loại HĐ hoặc bám KH</div>
+              </div>
+            </div>
+
+            <div class="lg:col-span-5 space-y-2.5">
+              <div class="grid grid-cols-2 gap-2">
+                <div class="p-2.5 rounded-lg border ll-border ll-alt">
+                  <div class="ll-muted">New WO kỳ FC (Replay)</div>
+                  <div class="text-base font-extrabold num" id="sim-nw">2,619.6 tỷ</div>
+                  <div class="num font-semibold" id="sim-nw-delta" style="color:var(--ll-pine)">Δ vs Run nền: 0.0 tỷ</div>
+                </div>
+                <div class="p-2.5 rounded-lg border ll-border ll-alt">
+                  <div class="ll-muted">%NetWO / ending</div>
+                  <div class="text-base font-extrabold num" id="sim-netwo">11.60%</div>
+                  <div class="num ll-muted" id="sim-dpd0">DPD0 cuối kỳ: 13,600 tỷ</div>
+                </div>
+              </div>
+              <div class="overflow-x-auto rounded-lg border ll-border">
+                <table class="ll-tbl">
+                  <thead><tr><th class="l">Áp</th><th class="l">Lớp rule <code>rr_adjust</code></th><th class="l">Kỳ</th><th>REL</th></tr></thead>
+                  <tbody>
+                    <tr><td class="l"><input type="checkbox" checked class="rp-chk"></td><td class="l"><span class="badge indigo">Mùa vụ</span> Điều chỉnh tháng Tết</td><td class="l">Tháng Tết</td><td class="num">+14.0%</td></tr>
+                    <tr><td class="l"><input type="checkbox" checked class="rp-chk"></td><td class="l"><span class="badge pine">Chính sách</span> Siết phân khúc rủi ro</td><td class="l">Cả kỳ FC</td><td class="num">-4.5%</td></tr>
+                    <tr><td class="l"><input type="checkbox" checked class="rp-chk"></td><td class="l"><span class="badge ochre">Tune KH</span> Rebase bám DPD0</td><td class="l">Cả kỳ FC</td><td class="num">-3.2%</td></tr>
+                    <tr><td class="l"><input type="checkbox" checked class="rp-chk"></td><td class="l"><span class="badge ochre">Carry</span> Nối xu hướng năm sau</td><td class="l">Kỳ sau</td><td class="num">Theo kỳ FC</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- MODE 4 PANEL: STRESS TEST & ĐỘ NHẠY -->
+        <div class="mode-pane hidden ll-card p-4 space-y-3" id="mp-stress">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-dashed ll-border">
+            <div>
+              <h3 class="text-sm font-extrabold m-0">Stress Test Kịch Bản Xấu &amp; Phân Tích Độ Nhạy (Sensitivity)</h3>
+              <p class="text-xs ll-muted m-0">Đo mức tăng/giảm New WO và DPD0 khi từng yếu tố hoặc cả tổ hợp vĩ mô trượt khỏi mức cơ sở.</p>
+            </div>
+            <span class="badge">fc_sensitivity.py · stress_bod.py · kvrr_siet_score.py</span>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 text-xs">
+            <div class="lg:col-span-5 space-y-2.5">
+              <label class="block font-semibold">Chọn bộ cú sốc định sẵn (<code>macro_shock.xlsx</code> / kịch bản):
+                <select id="stress-preset" class="ll-select w-full mt-1">
+                  <option value="mild">Stress nhẹ: RFW +10%, Roll B3→B4 +2đ, PAID -5%</option>
+                  <option value="severe">Stress mạnh: RFW +20%, Roll B3→B4 +4đ, PAID -10%, GN -10%</option>
+                  <option value="tight">Siết chính sách (KVRR 11%): Cắt nhóm D/E, bù GN nhóm A/B</option>
+                </select>
+              </label>
+              <div class="overflow-x-auto rounded-lg border ll-border">
+                <table class="ll-tbl">
+                  <thead><tr><th class="l">Kịch bản</th><th>RFW BQ</th><th>New WO</th><th>%NetWO</th><th>DPD0 cuối</th></tr></thead>
+                  <tbody id="stress-tbl-body"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="lg:col-span-7 p-3 rounded-lg border ll-border ll-alt space-y-2">
+              <div class="flex justify-between font-bold ll-ink">
+                <span>Độ nhạy Tornado: Tác động Δ New WO kỳ FC khi sốc từng đòn bẩy</span>
+                <span class="ll-muted">Đơn vị: tỷ đồng</span>
+              </div>
+              <div id="stress-tornado" class="space-y-2 pt-1"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- MODE 5 PANEL: KIỂM TRA & CHẨN ĐOÁN RUN (READ-ONLY) -->
+        <div class="mode-pane hidden ll-card p-4 space-y-3" id="mp-audit">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-dashed ll-border">
+            <h3 class="text-sm font-extrabold m-0">Kiểm Tra &amp; Chẩn Đoán Run Hiện Có (Chỉ đọc · Không chạy lại FC)</h3>
+            <span class="badge pine">fc_check.py · fc_mob_scan.py · fc_standards.py · wo_cohort_explain.py</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
+            <label class="p-3 rounded-lg border ll-border ll-alt flex items-start gap-2 cursor-pointer">
+              <input type="checkbox" checked class="mt-0.5"> <span><b>Kiểm áp Rule (<code>fc_check.py</code>)</b><br><span class="ll-muted">Soi tên cột <code>rr_adjust</code>, dòng không khớp, phân rã lớp L0→L7</span></span>
+            </label>
+            <label class="p-3 rounded-lg border ll-border ll-alt flex items-start gap-2 cursor-pointer">
+              <input type="checkbox" checked class="mt-0.5"> <span><b>Quét bất thường MOB (<code>fc_mob_scan.py</code>)</b><br><span class="ll-muted">Tìm ô MOB × Layer lệch lịch sử &amp; gợi ý dòng chỉnh</span></span>
+            </label>
+            <label class="p-3 rounded-lg border ll-border ll-alt flex items-start gap-2 cursor-pointer">
+              <input type="checkbox" checked class="mt-0.5"> <span><b>14 Chuẩn FCS (<code>fc_standards.py</code>)</b><br><span class="ll-muted">Kiểm toàn bộ cổng Config / Forecast / Report</span></span>
+            </label>
+            <label class="p-3 rounded-lg border ll-border ll-alt flex items-start gap-2 cursor-pointer">
+              <input type="checkbox" checked class="mt-0.5"> <span><b>Giải thích WO &amp; RFW</b><br><span class="ll-muted"><code>wo_cohort_explain.py</code> + <code>rfw_explain.py</code></span></span>
+            </label>
+          </div>
+        </div>
+
+        <!-- UNIFIED STEP 1 FOOTER: CONFIG OUTPUT & HANDOFF TO STEP 2 -->
+        <div class="ll-card p-3.5 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div class="space-y-1 min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-extrabold ll-ink">Phương án sắp thực thi:</span>
+              <span id="s1-route-pill" class="badge pine">Tự chọn: Replay nhanh (~35 giây)</span>
+            </div>
+            <div class="ll-muted">Config sinh mới (không đè gốc): <code id="s1-cfg-out" class="px-1.5 py-0.5 rounded ll-soft ll-ink">config/forecast_config_phasing_moi.xlsx</code></div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-s1-quick" class="btn-secondary"><svg class="ll-ic"><use href="#ic-scroll"/></svg> Xuất Config (.xlsx)</button>
+            <button id="btn-s1-to-s2" class="btn-primary"><svg class="ll-ic"><use href="#ic-staff"/></svg> Sang Bước 2 · Thực Thi →</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           STEP 2: THỰC THI & QUẢN LÝ KẾ THỪA 7 BƯỚC
+           ================================================================ -->
+      <section id="pane-step-2" class="hidden space-y-4">
+        <div class="ll-card p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-dashed ll-border">
+            <div>
+              <h2 class="text-sm font-extrabold m-0 ll-ink">Phân Loại Bước Chạy Tự Động (Replay 35s · Kế Thừa · Chạy Từ Đầu)</h2>
+              <p class="text-xs ll-muted m-0">Hệ thống tự đối chiếu <code>manifest.json</code> và <code>resolved_scenario.json</code> của Run nền để chỉ chạy phần thực sự thay đổi. Bấm thử 4 tình huống:</p>
+            </div>
+            <span id="dag-mode-badge" class="badge pine">REPLAY NHANH (~35 GIÂY)</span>
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            <button class="tag-btn active dag-preset" data-dp="quick">1. Chỉ đổi rr_adjust / GN → Replay 35s</button>
+            <button class="tag-btn dag-preset" data-dp="partial">2. Đổi Seasonal / Chốt bản cuối → Kế thừa 4 bước</button>
+            <button class="tag-btn dag-preset" data-dp="baseline">3. Đổi Baseline / Nhóm MOB → Chạy từ bước 2</button>
+            <button class="tag-btn dag-preset" data-dp="fresh">4. Snapshot mới / Bộ Layer mới → Chạy từ đầu</button>
+          </div>
+
+          <!-- 7-Step Pipeline DAG -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 pt-1" id="dag-grid"></div>
+          <div id="step-detail-box" class="p-3 rounded-lg border ll-border ll-alt flex flex-wrap items-center justify-between gap-2 text-xs"></div>
+        </div>
+
+        <!-- FCS Gate Strip + CLI & Live Log Preview -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-5 ll-card p-4 space-y-2.5 text-xs">
+            <div class="flex items-center justify-between pb-2 border-b border-dashed ll-border">
+              <h3 class="text-sm font-extrabold m-0">4 Chặng Kiểm Chuẩn FCS (<code>fc_standards.py</code>)</h3>
+              <span class="badge pine">Tự động chặn khi lỗi</span>
+            </div>
+            <div class="space-y-2">
+              <div class="p-2 rounded-lg border ll-border ll-alt flex items-center justify-between">
+                <span><b>1. Cổng Config</b> (FCS-05, 06, 08, 11, 13)</span><span class="badge pine">ĐẠT</span>
+              </div>
+              <div class="p-2 rounded-lg border ll-border ll-alt flex items-center justify-between">
+                <span><b>2. Cổng Replay</b> (FCS-01, 02 trước khi ghi)</span><span class="badge pine">ĐẠT</span>
+              </div>
+              <div class="p-2 rounded-lg border ll-border ll-alt flex items-center justify-between">
+                <span><b>3. Cổng Forecast</b> (FCS-01, 03, 04, 12)</span><span class="badge ochre">Chờ chạy Engine</span>
+              </div>
+              <div class="p-2 rounded-lg border ll-border ll-alt flex items-center justify-between">
+                <span><b>4. Cổng Report</b> (Toàn bộ 14 chuẩn + ACK)</span><span class="badge indigo">FCS-02: 3 ô ACK</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 ll-card p-4 flex flex-col justify-between gap-3 text-xs">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between pb-2 border-b border-dashed ll-border">
+                <h3 class="text-sm font-extrabold m-0">Lệnh Thực Thi &amp; Nhật Ký Chạy Nền</h3>
+                <span id="est-time-badge" class="badge indigo">Ước tính ~35 giây</span>
+              </div>
+              <div id="preflight-msg" class="p-2.5 rounded-lg border" style="background:var(--ll-pine-soft);border-color:var(--ll-pine)"></div>
+              <div class="p-2.5 rounded-lg font-mono text-xs overflow-x-auto" style="background:#1F241F;color:#EFE7D6" id="cli-log-box"></div>
+            </div>
+            <div class="flex flex-wrap items-center justify-end gap-2 pt-2 border-t ll-border">
+              <button id="btn-s2-back" class="tag-btn">← Quay lại Bước 1</button>
+              <button id="btn-s2-run" class="btn-primary"><svg class="ll-ic"><use href="#ic-flag"/></svg> Bắt đầu chạy mô phỏng</button>
+              <button id="btn-s2-to-s3" class="btn-primary pine"><svg class="ll-ic"><use href="#ic-chart"/></svg> Xem Báo Cáo (Bước 3) →</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           STEP 3: BÁO CÁO & ĐỐI CHIẾU ĐA CHIỀU (LỊCH SỬ · KỲ VỌNG · KỊCH BẢN)
+           ================================================================ -->
+      <section id="pane-step-3" class="hidden space-y-4">
+        <!-- Multi-Benchmark Comparison & Dynamic Layer Filter Bar -->
+        <div class="ll-card p-3 space-y-2.5">
+          <div class="flex flex-wrap items-center gap-2 text-xs pb-2 border-b border-dashed ll-border">
+            <span class="font-extrabold ll-ink">Đối chiếu với:</span>
+            <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border ll-border ll-alt cursor-pointer font-semibold">
+              <input type="checkbox" id="cmp-hist" checked> Lịch sử Actual (12T / 24T)
+            </label>
+            <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border ll-border ll-alt cursor-pointer font-semibold">
+              <input type="checkbox" id="cmp-plan" checked> Kỳ vọng / Kế hoạch
+            </label>
+            <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border ll-border ll-alt cursor-pointer font-semibold">
+              <input type="checkbox" id="cmp-base" checked> Kịch bản Base (b5)
+            </label>
+            <span class="ml-auto badge pine" id="rpt-context-pill">Đang xem: Toàn DM · Kỳ FC 2027</span>
+          </div>
+
+          <!-- Dynamic Layer Filters (auto-adapts to selected Layer Schema!) -->
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <span class="font-extrabold ll-ink">Lọc Layer:</span>
+            <div class="flex flex-wrap gap-1" id="flt-primary"></div>
+            <select id="flt-cus" class="ll-select">
+              <option value="ALL">KH: Tất cả</option>
+              <option value="NEW">KH Mới (KHM)</option>
+              <option value="OLD">KH Cũ (KHQL)</option>
+            </select>
+            <select id="flt-sub" class="ll-select"></select>
+            <select id="flt-book" class="ll-select">
+              <option value="BOTH">Sổ: Tổng (OB + New)</option>
+              <option value="OB">Chỉ Open Balance</option>
+              <option value="NEW">Chỉ New Disbur</option>
+            </select>
+          </div>
+
+          <div class="flex flex-wrap gap-2 pt-2 border-t border-dashed ll-border">
+            <button class="tag-btn pine active rpt-tab" data-rtab="overview">1. Tổng quan &amp; So sánh</button>
+            <button class="tag-btn pine rpt-tab" data-rtab="breakdown">2. Breakdown Layer (Rate/Mix)</button>
+            <button class="tag-btn pine rpt-tab" data-rtab="transmission">3. Dẫn truyền Rủi ro</button>
+            <button class="tag-btn pine rpt-tab" data-rtab="cohort">4. WO by Cohort × MOB</button>
+            <button class="tag-btn pine rpt-tab" data-rtab="trending">5. Trending &amp; Biên lịch sử</button>
+          </div>
+        </div>
+
+        <!-- 3.1 OVERVIEW & MULTI-BENCHMARK COMPARISON -->
+        <div class="rpt-pane space-y-3" id="rp-overview">
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5" id="kpi-cards-grid"></div>
+          <div class="ll-card p-4 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-sm font-extrabold m-0">Bảng Đối Chiếu Đa Kỳ: Lịch Sử Actual · FC Kịch Bản · Kỳ Vọng · Kịch Bản Base</h3>
+              <div class="flex gap-1.5">
+                <span class="badge pine"><svg class="ll-ic"><use href="#ic-check"/></svg> Chuẩn FCS: ĐẠT (14/14)</span>
+                <span class="badge ochre">FCS-02: 3 ô đã ACK</span>
+              </div>
+            </div>
+            <div class="overflow-x-auto rounded-lg border ll-border">
+              <table class="ll-tbl">
+                <thead id="ov-table-head"></thead>
+                <tbody id="ov-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3.2 BREAKDOWN BY LAYER (ADAPTS TO SELECTED SCHEMA) -->
+        <div class="rpt-pane hidden space-y-3" id="rp-breakdown">
+          <div class="ll-card p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-sm font-extrabold m-0" id="bd-title">Phân Rã Cơ Cấu Theo Layer &amp; Tách Hiệu Ứng Tỷ Lệ (Rate) vs Cơ Cấu (Mix)</h3>
+              <span class="badge indigo">Tách Rate vs Mix (Shapley)</span>
+            </div>
+            <div class="overflow-x-auto rounded-lg border ll-border">
+              <table class="ll-tbl">
+                <thead>
+                  <tr><th class="l">Nhánh Layer</th><th>GN kỳ FC</th><th>Tỷ trọng</th><th>DPD0 cuối kỳ</th><th>RFW FC (vs Actual)</th><th>New WO</th><th>%NetWO</th><th>Δ WO vs Base (Rate / Mix)</th></tr>
+                </thead>
+                <tbody id="bd-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3.3 RR TRANSMISSION VS HISTORY -->
+        <div class="rpt-pane hidden space-y-3" id="rp-transmission">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="ll-card p-4 space-y-3">
+              <h3 class="text-sm font-extrabold m-0">Cầu Nối Lớp Engine (<code>L0 Baseline → L7 FC Cuối</code>) so với Thực Tế</h3>
+              <div class="space-y-2 text-xs">
+                <div class="flex items-center gap-2"><span class="w-40 font-semibold ll-muted">Actual 12T gần nhất</span><div class="flex-1 h-4 rounded ll-soft overflow-hidden"><div class="h-full rounded" style="width:89%;background:#8C8375"></div></div><span class="w-16 text-right font-bold num">3.55%</span></div>
+                <div class="flex items-center gap-2"><span class="w-40 font-semibold">L0 · Baseline RR</span><div class="flex-1 h-5 rounded ll-soft overflow-hidden"><div class="h-full rounded" style="width:87%;background:var(--ll-indigo)"></div></div><span class="w-16 text-right font-bold num">3.48%</span></div>
+                <div class="flex items-center gap-2"><span class="w-40 font-semibold">L1 · Seasonal + Tết</span><div class="flex-1 h-5 rounded ll-soft overflow-hidden"><div class="h-full rounded" style="width:12%;background:var(--ll-ochre)"></div></div><span class="w-16 text-right font-bold num" style="color:var(--ll-cinnabar)">+0.04%</span></div>
+                <div class="flex items-center gap-2"><span class="w-40 font-semibold">L3 · Macro Shock</span><div class="flex-1 h-5 rounded ll-soft overflow-hidden"><div class="h-full rounded" style="width:4%;background:var(--ll-muted)"></div></div><span class="w-16 text-right font-bold num">0.00%</span></div>
+                <div class="flex items-center gap-2"><span class="w-40 font-semibold">L4–L7 · rr_adjust</span><div class="flex-1 h-5 rounded ll-soft overflow-hidden"><div class="h-full rounded" style="width:32%;background:var(--ll-pine)"></div></div><span class="w-16 text-right font-bold num" style="color:var(--ll-pine)">-0.42%</span></div>
+                <div class="flex items-center gap-2 pt-1 border-t ll-border"><span class="w-40 font-extrabold">FC Cuối (Kịch bản)</span><div class="flex-1 h-6 rounded ll-soft overflow-hidden"><div class="h-full rounded" style="width:77.5%;background:var(--ll-pine)"></div></div><span class="w-16 text-right font-extrabold num">3.10%</span></div>
+              </div>
+            </div>
+
+            <div class="ll-card p-4 space-y-3">
+              <h3 class="text-sm font-extrabold m-0">Dẫn Truyền Nợ Sớm → Bucket &amp; KPI Vận Hành Ngầm</h3>
+              <div class="grid grid-cols-5 gap-1.5 text-center text-xs">
+                <div class="p-2 rounded-lg border ll-border ll-alt"><div class="ll-muted">FPD9+</div><div class="font-extrabold text-sm num">4.12%</div><div class="text-xs" style="color:var(--ll-pine)">-0.21đ vs LS</div></div>
+                <div class="p-2 rounded-lg border ll-border ll-alt"><div class="ll-muted">FPD30+</div><div class="font-extrabold text-sm num">2.38%</div><div class="text-xs" style="color:var(--ll-pine)">-0.14đ vs LS</div></div>
+                <div class="p-2 rounded-lg border ll-border ll-alt"><div class="ll-muted">B0→B1</div><div class="font-extrabold text-sm num">3.10%</div><div class="text-xs" style="color:var(--ll-pine)">-0.45đ vs LS</div></div>
+                <div class="p-2 rounded-lg border ll-border ll-alt"><div class="ll-muted">B1→B2→B3</div><div class="font-extrabold text-sm num">54%·71%</div><div class="text-xs ll-muted">Ổn định</div></div>
+                <div class="p-2 rounded-lg border ll-border" style="background:var(--ll-cinnabar-soft);border-color:var(--ll-cinnabar)"><div class="ll-ink2">B3→B4 WO</div><div class="font-extrabold text-sm num">68.0%</div><div class="text-xs">2,620 tỷ</div></div>
+              </div>
+              <div class="p-2.5 rounded-lg text-xs ll-alt border ll-border">
+                <b>Phân rã Shapley Δ WO vòng đời (FC vs Actual 12T: -1.15 điểm %):</b><br>
+                • Giảm RFW B0→B1: <b style="color:var(--ll-pine)">-0.82đ</b> · Giảm Roll B3→B4: <b style="color:var(--ll-pine)">-0.29đ</b> · Exit B0 ở MOB 10: <b style="color:var(--ll-cinnabar)">+0.15đ</b> · Cơ cấu loại HĐ: <b style="color:var(--ll-pine)">-0.19đ</b>.<br>
+                • <b>KPI giao vận hành ngầm:</b> Kinh doanh (<code>TĐH</code>) = <b>88.4%</b> (+0.75đ vs mốc chuẩn) · QLTS (<code>RollB1daily</code>) = <b>26.7%</b>.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3.4 WO BY COHORT -->
+        <div class="rpt-pane hidden space-y-3" id="rp-cohort">
+          <div class="ll-card p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-sm font-extrabold m-0">Ma Trận WO by Cohort × MOB (Ô gạch chéo = FC · Viền đỏ = Vượt biên lịch sử 24T, bấm để giải thích)</h3>
+              <div class="flex gap-1.5">
+                <button class="tag-btn pine active coh-mode" data-cmode="cum">%WO Lũy kế</button>
+                <button class="tag-btn pine coh-mode" data-cmode="inc">%WO Phát sinh từng MOB</button>
+              </div>
+            </div>
+            <div class="overflow-x-auto rounded-lg border ll-border">
+              <table class="ll-tbl" id="cohort-heatmap"></table>
+            </div>
+            <div id="cohort-explain-bar" class="p-2.5 rounded-lg text-xs border flex items-center gap-2" style="background:var(--ll-ochre-soft);border-color:var(--ll-ochre)">
+              <svg class="ll-ic"><use href="#ic-spark"/></svg>
+              <span>Bấm vào ô viền đỏ <b>Cohort kỳ FC · MOB 13</b> để xem giải thích tự động từ <code>wo_cohort_explain.py</code> hoặc gửi sang Trợ lý AI.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3.5 TRENDING & HISTORICAL BAND BY LAYER -->
+        <div class="rpt-pane hidden space-y-3" id="rp-trending">
+          <div class="ll-card p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-sm font-extrabold m-0">Trending Các Chỉ Số So Với Lịch Sử, Biên 24 Tháng &amp; Kỳ Vọng (Theo Layer Đang Lọc)</h3>
+              <div class="flex flex-wrap gap-1.5">
+                <button class="tag-btn pine active tr-metric" data-m="rfw">RFW B0→B1 (%)</button>
+                <button class="tag-btn pine tr-metric" data-m="dpd0">Dư nợ DPD0 (tỷ)</button>
+                <button class="tag-btn pine tr-metric" data-m="paid">%PAID B0 (%)</button>
+                <button class="tag-btn pine tr-metric" data-m="r34">Roll B3→B4 (%)</button>
+              </div>
+            </div>
+            <div class="p-3 rounded-lg border ll-border ll-alt overflow-x-auto">
+              <svg id="svg-trending" viewBox="0 0 760 226" class="w-full min-w-[540px] h-auto"></svg>
+            </div>
+            <div class="flex flex-wrap gap-4 text-xs ll-muted">
+              <span><b style="color:#2D6A4F">━━</b> Thực tế Actual</span>
+              <span><b style="color:#DC5E32">- - -</b> Dự báo FC</span>
+              <span><b style="color:#335C7D">◆</b> Mốc Kỳ vọng / Kế hoạch</span>
+              <span><b style="color:#E0B046">■</b> Dải biên lịch sử [Min–Max 24T]</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================== RIGHT COLUMN: TRỢ LÝ AI CẤU HÌNH & PHÂN TÍCH FC ==================== -->
+    <aside id="ai-drawer" class="ll-card flex flex-col overflow-hidden h-fit xl:sticky xl:top-[132px]">
+      <div class="p-3 border-b ll-border flex items-center gap-2.5" style="background:linear-gradient(120deg, var(--ll-alt), var(--ll-ochre-soft))">
+        <div id="ai-gourd-badge" class="avatar-rig gourd-bg" title="Trợ lý AI FC"></div>
+        <div class="min-w-0 flex-1">
+          <div class="font-extrabold text-sm ll-ink">Trợ Lý AI · Cấu Hình &amp; Phân Tích FC</div>
+          <div class="text-xs ll-muted" id="ai-subtitle">Chọn file nguồn, config, step chạy &amp; dự báo hệ số thành phần</div>
+        </div>
+        <span class="badge pine">claude.exe</span>
+      </div>
+
+      <!-- Mode Switch -->
+      <div class="px-3 py-2 border-b ll-border ll-alt flex items-center justify-between gap-2 text-xs">
+        <div class="flex gap-1.5">
+          <button class="tag-btn active ai-mode" data-amode="assist"><svg class="ll-ic"><use href="#ic-spark"/></svg> Gợi ý &amp; Điền cấu hình</button>
+          <button class="tag-btn ai-mode" data-amode="exec"><svg class="ll-ic"><use href="#ic-staff"/></svg> Chạy trực tiếp</button>
+        </div>
+        <span class="ll-muted font-semibold">Đọc repo + runs/</span>
+      </div>
+
+      <!-- Chat Feed -->
+      <div id="ai-feed" class="p-3 space-y-3 max-h-[450px] overflow-y-auto text-xs" style="background:var(--ll-bg)">
+        <div class="p-3 rounded-xl ll-card space-y-1.5">
+          <div class="font-bold ll-ink">Hỗ trợ giống như chat trực tiếp trong repo FC:</div>
+          <p class="ll-ink2 m-0">Hãy mô tả mục tiêu FC (kỳ dự báo, bộ layer, mục tiêu rủi ro hoặc câu hỏi so sánh). AI sẽ tự đọc <code>HUONG_DAN_CHAY.md</code>, <code>runs/</code>, <code>config/</code> để chỉ rõ <b>file nguồn · file config · step cần chạy · dự báo hệ số thành phần</b> và điền thẳng vào Bước 1.</p>
+        </div>
+        <div id="ai-demo-reply"></div>
+      </div>
+
+      <!-- Sample Real-World Prompts -->
+      <div class="p-3 border-t ll-border ll-alt space-y-2">
+        <div class="text-xs font-bold ll-muted">Bấm thử 4 tình huống thực tế:</div>
+        <div class="flex flex-col gap-1.5">
+          <button class="text-left p-2 rounded-lg border ll-border text-xs font-semibold cursor-pointer hover:border-[#2D6A4F] ai-sample" style="background:var(--ll-panel)" data-sample="phasing">
+            1. Phasing mục tiêu: "Đưa %NetWO/ending về 11.6%, DPD0 cuối kỳ 13.600, giữ cứng RFW T3"
+          </button>
+          <button class="text-left p-2 rounded-lg border ll-border text-xs font-semibold cursor-pointer hover:border-[#2D6A4F] ai-sample" style="background:var(--ll-panel)" data-sample="components">
+            2. Dự báo hệ số thành phần: "Dự báo RFW tháng tới từ dưới lên theo MOB &amp; loại HĐ, so biên lịch sử"
+          </button>
+          <button class="text-left p-2 rounded-lg border ll-border text-xs font-semibold cursor-pointer hover:border-[#2D6A4F] ai-sample" style="background:var(--ll-panel)" data-sample="layer_new">
+            3. Chọn nguồn &amp; step: "Chạy chuyên đề Nguồn KH chỉ Open Balance hoặc sang kỳ 202612 mới"
+          </button>
+          <button class="text-left p-2 rounded-lg border ll-border text-xs font-semibold cursor-pointer hover:border-[#2D6A4F] ai-sample" style="background:var(--ll-panel)" data-sample="stress">
+            4. Stress Test &amp; Soi cờ: "Nếu RFW xấu thêm +15%, Roll34 lên 72% thì WO tăng bao nhiêu? Giải thích FCS-02"
+          </button>
+        </div>
+        <div class="flex gap-1.5 pt-1">
+          <input id="ai-custom-input" type="text" placeholder="Nhập câu hỏi hoặc mục tiêu FC..." class="ll-input flex-1" />
+          <button id="btn-ai-send" class="btn-primary py-1.5 px-3"><svg class="ll-ic"><use href="#ic-gourd"/></svg> Gửi</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<script>
+(() => {
+  const $ = (s, p = document) => p.querySelector(s);
+  const $$ = (s, p = document) => [...p.querySelectorAll(s)];
+  const ic = (id, lg = false) => `<svg class="${lg ? "ll-ic-lg" : "ll-ic"}"><use href="#${id}"/></svg>`;
+
+  // ==================== 0. ARTICULATED 2D VECTOR SVG CHARACTER RIGS (ZERO CHINESE TEXT) ====================
+  let svgUid = 0;
+  function scopeSvgIds(svgStr) {
+    if (!svgStr || svgStr.indexOf('id="') < 0) return svgStr;
+    const suffix = "__u" + (++svgUid);
+    const ids = {};
+    const out = svgStr.replace(/\bid="([^"]+)"/g, (_, id) => {
+      ids[id] = id + suffix;
+      return 'id="' + ids[id] + '"';
+    });
+    return out
+      .replace(/url\(#([^)]+)\)/g, (m, id) => ids[id] ? "url(#" + ids[id] + ")" : m)
+      .replace(/((?:xlink:)?href=")#([^"]+)"/g, (m, pfx, id) => ids[id] ? pfx + "#" + ids[id] + '"' : m);
+  }
+
+  const INK = 'stroke="#261F1B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"';
+  const INK2 = 'stroke="#261F1B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"';
+  const INKF = 'stroke="#261F1B" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"';
+  const wrapSvg = (w, h, inner) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="100%" height="100%" overflow="visible">${inner}</svg>`;
+
+  // 1. Little Boar Rig
+  function boarDefs(p) {
+    return `<defs>
+      <linearGradient id="${p}-fur" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#AD7B54"/><stop offset="52%" stop-color="#9C6C48"/><stop offset="100%" stop-color="#7D5335"/></linearGradient>
+      <linearGradient id="${p}-pants" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#4FA078"/><stop offset="55%" stop-color="#448764"/><stop offset="100%" stop-color="#2E654B"/></linearGradient>
+      <linearGradient id="${p}-gourd" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#E8D06B"/><stop offset="100%" stop-color="#D8BC55"/></linearGradient>
+    </defs>`;
+  }
+  function boarFace(cx, cy, delay) {
+    const d = delay ? ` style="animation-delay:${delay}s"` : "";
+    return `
+      <g transform="translate(${cx - 10},${cy - 18})"><g class="rig-ear-l">
+        <path d="M-4,4 L-2,-11 L6,2 Z" fill="#9C6C48" ${INK2}/><path d="M-2,2 L-1,-7 L3,1 Z" fill="#C68572"/>
+      </g></g>
+      <g transform="translate(${cx + 10},${cy - 18})"><g class="rig-ear-r">
+        <path d="M-6,2 L2,-11 L4,4 Z" fill="#9C6C48" ${INK2}/><path d="M-3,1 L1,-7 L2,2 Z" fill="#C68572"/>
+      </g></g>
+      <path d="M${cx - 5},${cy - 19} L${cx - 6},${cy - 22} M${cx},${cy - 19} L${cx},${cy - 23} M${cx + 5},${cy - 19} L${cx + 6},${cy - 22} M${cx - 14},${cy - 11} L${cx - 17},${cy - 13} M${cx + 14},${cy - 11} L${cx + 17},${cy - 13}" stroke="#2A2018" stroke-width="1.2" stroke-linecap="round"/>
+      <g class="rig-blink"${d}>
+        <circle cx="${cx - 6}" cy="${cy - 6}" r="3.6" fill="#E8DF52" ${INKF}/><circle cx="${cx - 6}" cy="${cy - 5.8}" r="1.15" fill="#1E1915"/>
+        <circle cx="${cx + 6}" cy="${cy - 6}" r="3.6" fill="#E8DF52" ${INKF}/><circle cx="${cx + 6}" cy="${cy - 5.8}" r="1.15" fill="#1E1915"/>
+      </g>
+      <path d="M${cx - 13},${cy + 6} C${cx - 18},${cy + 5} ${cx - 21},${cy - 1} ${cx - 19},${cy - 5} C${cx - 17},${cy - 1} ${cx - 14},${cy + 2} ${cx - 9},${cy + 3} Z" fill="#F6F3E6" ${INKF}/>
+      <path d="M${cx + 13},${cy + 6} C${cx + 18},${cy + 5} ${cx + 21},${cy - 1} ${cx + 19},${cy - 5} C${cx + 17},${cy - 1} ${cx + 14},${cy + 2} ${cx + 9},${cy + 3} Z" fill="#F6F3E6" ${INKF}/>
+      <ellipse cx="${cx}" cy="${cy + 2}" rx="5.5" ry="4" fill="#DF8B75" ${INKF}/>
+      <ellipse cx="${cx - 2}" cy="${cy + 2.2}" rx="1.1" ry="1.8" fill="#3B211A"/><ellipse cx="${cx + 2}" cy="${cy + 2.2}" rx="1.1" ry="1.8" fill="#3B211A"/>
+      <path d="M${cx - 8},${cy + 6.5} Q${cx},${cy + 5} ${cx + 8},${cy + 6.5}" fill="none" stroke="#261F1B" stroke-width="1.35" stroke-linecap="round"/>`;
+  }
+  function buildBoarStand(p = "b-s") {
+    return scopeSvgIds(wrapSvg(94, 94, `
+      ${boarDefs(p)}
+      <ellipse class="rig-shadow" cx="54" cy="90" rx="22" ry="3.8" fill="#2A441A" opacity=".32"/>
+      <g class="rig-idle-body">
+        <g transform="translate(71,52) rotate(24)">
+          <path d="M0,-8 C3,-8 4,-4 2.5,-1 C5,1 6,5 4,8 C2,10 -2,10 -4,8 C-6,5 -5,1 -2.5,-1 C-4,-4 -3,-8 0,-8 Z" fill="url(#${p}-gourd)" ${INK2}/>
+          <path d="M-2.5,-1 H2.5" stroke="#9C4835" stroke-width="1.6"/>
+        </g>
+        <path d="M40,62 H68 L72,85 H59 L55,74 L51,85 H39 Z" fill="url(#${p}-pants)" ${INK}/>
+        <ellipse cx="45" cy="87.5" rx="6.2" ry="3" fill="#35302B" ${INK2}/><ellipse cx="66" cy="87.5" rx="6.5" ry="3" fill="#35302B" ${INK2}/>
+        <g class="rig-idle-arm" style="transform-origin:38% 55%">
+          <path d="M11,11 L15,90" fill="none" stroke="#261F1B" stroke-width="4.4" stroke-linecap="round"/>
+          <path d="M11,11 L15,90" fill="none" stroke="#7A5B3E" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M2,13 L15,10 L14,13 L11,18 M8,12 L6,18 M5,13 L3,18 M2,13 L1,17" fill="none" stroke="#261F1B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M40,51 L15,52 C12,52 12,57 15,57 L40,57 Z" fill="url(#${p}-fur)" ${INK}/>
+          <circle cx="13.5" cy="54.5" r="3.4" fill="#9C6C48" ${INK2}/>
+        </g>
+        <path d="M39,24 C39,14 69,14 69,24 L70,63 C60,66 48,66 38,63 Z" fill="url(#${p}-fur)" ${INK}/>
+        <path d="M68,50 C77,53 81,58 75,63 L67,64 L66,58 L71,58 C73,57 71,55 68,54 Z" fill="url(#${p}-fur)" ${INK}/>
+        <path d="M43,49 L68,61" stroke="#38281D" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M37,48 Q54,56 71,48 Q64,56 54,57 Q44,56 37,48 Z" fill="#328273" ${INK2}/>
+        <path d="M51,55 L46,62 L51,61 L54,56 L57,62 L61,60 L56,55 Z" fill="#328273" ${INK2}/>
+        <path d="M38,62 Q54,66 70,62" fill="none" stroke="#9C4835" stroke-width="3.2" stroke-linecap="round"/>
+        <g class="rig-head" style="transform-origin:57% 36%">${boarFace(54, 34, -0.5)}</g>
+      </g>`));
+  }
+  function buildBoarWalkInner(p = "b-w") {
+    return `
+      ${boarDefs(p)}
+      <ellipse class="rig-walk-shd" cx="56" cy="90" rx="22" ry="3.8" fill="#2A441A" opacity=".32"/>
+      <g class="rig-leg-b"><path d="M56,63 L60,84 H70 L66,63 Z" fill="#2E654B" ${INK}/><ellipse cx="65" cy="87" rx="6" ry="3" fill="#2B2622" ${INK2}/></g>
+      <g class="rig-leg-a"><path d="M44,63 L40,84 H50 L54,63 Z" fill="url(#${p}-pants)" ${INK}/><ellipse cx="44" cy="87" rx="6" ry="3" fill="#35302B" ${INK2}/></g>
+      <g class="rig-walk-body">
+        <g transform="translate(74,52) rotate(18)"><g class="rig-sway" style="--ox:50%;--oy:10%;animation-duration:1.1s">
+          <path d="M0,-8 C3,-8 4,-4 2.5,-1 C5,1 6,5 4,8 C2,10 -2,10 -4,8 C-6,5 -5,1 -2.5,-1 C-4,-4 -3,-8 0,-8 Z" fill="url(#${p}-gourd)" ${INK2}/>
+          <path d="M-2.5,-1 H2.5" stroke="#9C4835" stroke-width="1.5"/>
+        </g></g>
+        <g class="rig-arm-b"><path d="M66,51 C74,56 76,64 72,69 L66,66 C69,62 67,58 63,55 Z" fill="#7D5335" ${INK2}/></g>
+        <path d="M41,23 C41,14 69,14 69,24 L70,64 C60,67 48,67 39,64 Z" fill="url(#${p}-fur)" ${INK}/>
+        <path d="M43,49 L68,61" stroke="#38281D" stroke-width="2" stroke-linecap="round"/>
+        <path d="M39,48 Q55,55 70,48 Q64,56 54,56 Q44,56 39,48 Z" fill="#328273" ${INK2}/>
+        <g transform="translate(68,49)"><g class="rig-sway" style="--ox:10%;--oy:40%;animation-duration:.9s"><path d="M0,0 L11,-3 L9,4 L0,4 Z" fill="#328273" ${INKF}/></g></g>
+        <path d="M39,63 Q55,67 70,63" fill="none" stroke="#9C4835" stroke-width="3.2" stroke-linecap="round"/>
+        <g class="rig-head" style="transform-origin:52% 36%">${boarFace(53, 34, -1.6)}</g>
+        <g class="rig-arm-a" style="transform-origin:48% 55%">
+          <g transform="translate(52,48) rotate(-18)">
+            <path d="M-40,0 L36,0" stroke="#261F1B" stroke-width="4.4" stroke-linecap="round"/>
+            <path d="M-40,0 L36,0" stroke="#7A5B3E" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M-42,-8 L-38,5 M-42,-7 L-47,-4 M-41,-3 L-46,0 M-40,1 L-45,4 M-39,4 L-44,7" fill="none" stroke="#261F1B" stroke-width="2.3" stroke-linecap="round"/>
+          </g>
+          <path d="M51,54 C44,57 38,55 37,50 L43,49 C45,51 48,52 52,51 Z" fill="url(#${p}-fur)" ${INK2}/>
+          <circle cx="40" cy="51" r="3.4" fill="#9C6C48" ${INK2}/>
+        </g>
+      </g>`;
+  }
+
+  // 2. Frog Monk & White Pony Rigs
+  function frogDefs(p) {
+    return `<defs>
+      <linearGradient id="${p}-skin" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#92AD66"/><stop offset="60%" stop-color="#839E59"/><stop offset="100%" stop-color="#66803F"/></linearGradient>
+      <linearGradient id="${p}-throat" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#E7EFE0"/><stop offset="55%" stop-color="#DCE4CE"/><stop offset="100%" stop-color="#CFC9AF"/></linearGradient>
+      <linearGradient id="${p}-robe" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#C5C184"/><stop offset="100%" stop-color="#B4AF6F"/></linearGradient>
+      <linearGradient id="${p}-kasaya" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#D95232"/><stop offset="100%" stop-color="#C84328"/></linearGradient>
+    </defs>`;
+  }
+  function frogHead(p, cx, cy, delay) {
+    const d = delay ? ` style="animation-delay:${delay}s"` : "";
+    return `<g transform="translate(${cx},${cy})"><g class="rig-head">
+      <path d="M-14,-4 C-18,6 -19,16 -17,24 L-12,24 C-13,15 -13,6 -10,-3 Z" fill="#C84B35" ${INKF}/>
+      <path d="M14,-4 C18,6 19,16 17,24 L12,24 C13,15 13,6 10,-3 Z" fill="#C84B35" ${INKF}/>
+      <path d="M-16,4 C-19,-3 -18,-13 -11,-15 C-6,-17 6,-17 11,-15 C18,-13 19,-3 16,4 C17,12 10,17 0,17 C-10,17 -17,12 -16,4 Z" fill="url(#${p}-skin)" ${INK}/>
+      <path d="M-15.5,3 C-7,-1 7,-1 15.5,3 C16.5,11 10,17 0,17 C-10,17 -16.5,11 -15.5,3 Z" fill="url(#${p}-throat)" ${INKF}/>
+      <g class="rig-blink"${d}>
+        <ellipse cx="-14" cy="-3.5" rx="4.8" ry="6.2" fill="#DCE2D3" ${INK2}/><ellipse cx="-15.2" cy="-3.2" rx="1.5" ry="2.9" fill="#1E2414"/>
+        <ellipse cx="14" cy="-3.5" rx="4.8" ry="6.2" fill="#DCE2D3" ${INK2}/><ellipse cx="15.2" cy="-3.2" rx="1.5" ry="2.9" fill="#1E2414"/>
+      </g>
+      <path d="M-15,3 C-6,-0.5 6,-0.5 15,3" fill="none" stroke="#261F1B" stroke-width="1.5" stroke-linecap="round"/>
+      <g transform="translate(0,-14)">
+        <path d="M-13,4 L-15,-7 L-9,-3 L-7,-11 L-2,-4 L0,-13 L2,-4 L7,-11 L9,-3 L15,-7 L13,4 Z" fill="#C84B35" ${INK2}/>
+        <path d="M-11,3 L-12,-4 L-8,-1 Z M-5,3 L-6,-7 L-2,-2 Z M-2,3 L0,-10 L2,3 Z M2,3 L6,-7 L5,3 Z M8,-1 L12,-4 L11,3 Z" fill="#E08E5B"/>
+        <rect x="-13.5" y="1.5" width="27" height="3.2" rx="1.2" fill="#D4A24C" ${INKF}/>
+      </g>
+    </g></g>`;
+  }
+  function buildFrogStandInner(p = "f-s") {
+    return `
+      ${frogDefs(p)}
+      <ellipse class="rig-shadow" cx="39" cy="80" rx="22" ry="3.5" fill="#2A441A" opacity=".32"/>
+      <g class="rig-idle-body">
+        <path d="M19,44 C17,56 16,69 18,79 C30,82 48,82 60,79 C62,69 61,56 59,44 Z" fill="url(#${p}-robe)" ${INK}/>
+        <path d="M18,45 L28,45 L39,55 L50,45 L60,45 L62,79 L46,79 L39,57 L22,79 L16,79 Z" fill="url(#${p}-kasaya)" ${INK}/>
+        <polygon points="20,52 27,50 28,57 20,59" fill="#D1A04E" ${INKF}/><polygon points="19,63 29,59 29,67 19,70" fill="#D1A04E" ${INKF}/>
+        <polygon points="49,50 58,52 58,59 49,57" fill="#D1A04E" ${INKF}/><polygon points="48,60 59,63 59,70 49,67" fill="#D1A04E" ${INKF}/>
+        <circle cx="39" cy="56" r="3" fill="#E08E5B" ${INKF}/>
+        ${frogHead(p, 39, 32, -1.2)}
+        <path d="M21,49 C24,54 31,55 37,51 L37,56 C30,60 22,58 19,54 Z" fill="url(#${p}-robe)" ${INK2}/>
+        <path d="M36.5,51 C36,45 38,39 39.5,39 C41,39 42.5,45 42,51 C40.5,52.5 38,52.5 36.5,51 Z" fill="#839E59" ${INK2}/>
+      </g>`;
+  }
+  const buildFrogStand = (p = "f-s") => scopeSvgIds(wrapSvg(78, 84, buildFrogStandInner(p)));
+
+  function ponyDefs(p) {
+    return `<defs><linearGradient id="${p}-coat" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#E5E7DF"/><stop offset="62%" stop-color="#D5D7CC"/><stop offset="100%" stop-color="#B9BDB4"/></linearGradient></defs>`;
+  }
+  function buildPonyStandInner(p = "p-s") {
+    return `
+      ${ponyDefs(p)}
+      <ellipse class="rig-shadow" cx="49" cy="74" rx="34" ry="4" fill="#2A441A" opacity=".28"/>
+      <g transform="translate(75,32)"><g class="rig-sway" style="--ox:10%;--oy:12%;animation-duration:1.6s">
+        <path d="M0,0 C11,2 17,15 15,32 L10,27 L7,34 C4,23 4,12 0,6 Z" fill="#78766A" ${INK2}/>
+      </g></g>
+      <path d="M31,52 L29,71 H35 L37,52 Z" fill="#B9BDB4" ${INK2}/><rect x="28.5" y="69" width="7" height="3.8" rx="1" fill="#3A3531" ${INKF}/>
+      <path d="M63,52 L65,71 H71 L69,52 Z" fill="#B9BDB4" ${INK2}/><rect x="64.5" y="69" width="7" height="3.8" rx="1" fill="#3A3531" ${INKF}/>
+      <path d="M38,53 L36,72 H43 L44,53 Z" fill="url(#${p}-coat)" ${INK}/><rect x="35.5" y="70" width="8" height="4" rx="1" fill="#3A3531" ${INKF}/>
+      <path d="M70,52 L73,72 H80 L76,52 Z" fill="url(#${p}-coat)" ${INK}/><rect x="72.5" y="70" width="8" height="4" rx="1" fill="#3A3531" ${INKF}/>
+      <g class="rig-idle-body">
+        <path d="M23,36 C25,24 34,21 41,28 C51,30 65,28 74,28 C82,30 83,49 74,55 C62,59 42,59 31,54 C23,50 21,43 23,36 Z" fill="url(#${p}-coat)" ${INK}/>
+        <g transform="translate(26,27)"><g class="rig-head" style="transform-origin:70% 70%;animation-duration:2.2s">
+          <path d="M-2,-11 L-7,-20 L2,-14 Z" fill="#D5D7CC" ${INK2}/><path d="M4,-12 L5,-20 L9,-13 Z" fill="#D5D7CC" ${INK2}/>
+          <path d="M4,-10 C12,-7 15,2 12,11 L7,8 L8,0 L4,-6 Z" fill="#78766A" ${INKF}/>
+          <path d="M-5,-10 C3,-15 11,-11 10,-1 C9,6 -2,12 -12,14 C-19,14 -23,10 -22,4 C-21,-2 -12,-5 -5,-10 Z" fill="url(#${p}-coat)" ${INK}/>
+          <g class="rig-blink" style="animation-delay:-2.1s"><circle cx="-7" cy="-2" r="2.8" fill="#FAF8F0" ${INKF}/><circle cx="-7.5" cy="-1.6" r="1.35" fill="#261F1B"/></g>
+          <path d="M-17,5 L-5,-8 M-16,11 L-3,3 L12,7" fill="none" stroke="#8A6A42" stroke-width="1.8" stroke-linecap="round"/>
+        </g></g>
+      </g>`;
+  }
+  function buildFrogOnPonyWalkInner(p = "fp-w") {
+    return `
+      ${frogDefs(p)}${ponyDefs(p + "-h")}
+      <ellipse class="rig-walk-shd" cx="68" cy="121" rx="40" ry="5" fill="#2A441A" opacity=".32"/>
+      <g transform="translate(103,75)"><g class="rig-sway" style="--ox:8%;--oy:15%;animation-duration:1.1s">
+        <path d="M0,0 C14,3 20,17 17,33 L12,28 L9,35 C6,24 6,13 0,7 Z" fill="#78766A" ${INK2}/>
+      </g></g>
+      <g class="rig-trot-b"><path d="M41,94 L38,116 H45 L48,94 Z" fill="#B9BDB4" ${INK2}/><rect x="37.5" y="114" width="8" height="4" rx="1" fill="#3A3531" ${INKF}/></g>
+      <g class="rig-trot-a"><path d="M87,94 L84,116 H91 L94,94 Z" fill="#B9BDB4" ${INK2}/><rect x="83.5" y="114" width="8" height="4" rx="1" fill="#3A3531" ${INKF}/></g>
+      <g class="rig-trot-a"><path d="M49,95 L47,118 H54 L56,95 Z" fill="url(#${p}-h-coat)" ${INK}/><rect x="46.5" y="116" width="8" height="4" rx="1" fill="#3A3531" ${INKF}/></g>
+      <g class="rig-trot-b"><path d="M96,95 L99,118 H106 L103,95 Z" fill="url(#${p}-h-coat)" ${INK}/><rect x="98.5" y="116" width="8" height="4" rx="1" fill="#3A3531" ${INKF}/></g>
+      <g class="rig-walk-body">
+        <path d="M32,74 C34,60 44,56 52,67 C65,71 84,70 98,69 C108,71 110,92 98,98 C84,103 55,103 42,98 C32,94 30,84 32,74 Z" fill="url(#${p}-h-coat)" ${INK}/>
+        <g transform="translate(36,64)"><g class="rig-head" style="transform-origin:75% 75%;animation-duration:1.7s">
+          <path d="M-3,-13 L-9,-23 L1,-16 Z" fill="#D5D7CC" ${INK2}/><path d="M3,-14 L4,-23 L9,-15 Z" fill="#D5D7CC" ${INK2}/>
+          <path d="M4,-12 C13,-9 17,1 13,12 L8,8 L9,-1 L4,-7 Z" fill="#78766A" ${INKF}/>
+          <path d="M-6,-11 C2,-17 12,-12 11,-1 C10,7 -2,14 -14,16 C-22,16 -27,11 -26,4 C-25,-2 -14,-6 -6,-11 Z" fill="url(#${p}-h-coat)" ${INK}/>
+          <g class="rig-blink" style="animation-delay:-1.9s"><circle cx="-8" cy="-2" r="3" fill="#FAF8F0" ${INKF}/><circle cx="-8.6" cy="-1.5" r="1.4" fill="#261F1B"/></g>
+          <path d="M-20,6 L-6,-9 M-19,13 L-4,4 L24,9" fill="none" stroke="#8A6A42" stroke-width="1.9" stroke-linecap="round"/>
+        </g></g>
+        <path d="M55,70 H92 L95,90 H52 Z" fill="#D1A04E" ${INK2}/><path d="M58,73 H89 L91,87 H56 Z" fill="#C84328"/>
+        <path d="M56,49 C64,47 80,47 88,49 L92,82 C80,87 64,87 52,82 Z" fill="url(#${p}-robe)" ${INK}/>
+        <path d="M55,50 L64,50 L72,58 L81,50 L89,50 L92,82 L78,82 L72,60 L58,82 L52,82 Z" fill="url(#${p}-kasaya)" ${INK}/>
+        <polygon points="56,57 63,55 64,63 56,65" fill="#D1A04E" ${INKF}/><polygon points="81,55 89,57 89,65 81,63" fill="#D1A04E" ${INKF}/>
+        ${frogHead(p, 72, 36, -0.8)}
+        <path d="M69.5,55 C69,49 71,44 72.5,44 C74,44 75.5,49 75,55 Z" fill="#839E59" ${INK2}/>
+      </g>`;
+  }
+
+  // 3. Gorilla Rig
+  function gorillaDefs(p) {
+    return `<defs>
+      <linearGradient id="${p}-fur" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#433B34"/><stop offset="50%" stop-color="#362F29"/><stop offset="100%" stop-color="#29231E"/></linearGradient>
+      <linearGradient id="${p}-mask" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#E87138"/><stop offset="100%" stop-color="#DC682F"/></linearGradient>
+      <linearGradient id="${p}-scarf" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#B0B387"/><stop offset="100%" stop-color="#9D9C70"/></linearGradient>
+      <linearGradient id="${p}-skirt" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#E3B548"/><stop offset="100%" stop-color="#D5A438"/></linearGradient>
+      <linearGradient id="${p}-pants" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#6F9096"/><stop offset="100%" stop-color="#5B7A80"/></linearGradient>
+    </defs>`;
+  }
+  function gorillaHead(p, cx, cy, delay, faceLeft) {
+    const d = delay ? ` style="animation-delay:${delay}s"` : "";
+    return `<g transform="translate(${cx},${cy}) scale(${faceLeft ? -1 : 1},1)"><g class="rig-head">
+      <g transform="translate(0,-19)"><g class="rig-sway" style="--ox:50%;--oy:95%;animation-duration:2.1s">
+        <path d="M-1,0 C-10,-21 -30,-22 -44,-3 C-32,-14 -14,-14 -3,1 Z" fill="#D8C374" ${INK2}/>
+        <path d="M1,0 C11,-20 33,-21 48,-4 C34,-14 15,-13 3,1 Z" fill="#D8C374" ${INK2}/>
+      </g></g>
+      <path d="M-7,-17 L-5,-23 L0,-21 L5,-23 L7,-17 Z" fill="#C84328" ${INKF}/>
+      <path d="M-8,-15 Q0,-19 8,-15 L7,-12 Q0,-15 -7,-12 Z" fill="#E0B046" ${INKF}/>
+      <ellipse cx="-16.5" cy="1" rx="3.2" ry="4.5" fill="#362F29" ${INK2}/><ellipse cx="16.5" cy="1" rx="3.2" ry="4.5" fill="#362F29" ${INK2}/>
+      <path d="M-16,-2 C-17,-14 -8,-18 0,-18 C8,-18 17,-14 16,-2 C18,6 15,15 0,17 C-15,15 -18,6 -16,-2 Z" fill="url(#${p}-fur)" ${INK}/>
+      <path d="M0,-8 C-4,-13 -12,-10 -12,-3 C-12,2 -14,5 -11,8 L0,15 L11,8 C14,5 12,2 12,-3 C12,-10 4,-13 0,-8 Z" fill="url(#${p}-mask)" stroke="#E4DFD3" stroke-width="2.1" stroke-linejoin="round"/>
+      <g class="rig-blink"${d}>
+        <circle cx="-4.8" cy="-2" r="3.4" fill="#FFFFFF" ${INKF}/><circle cx="-4.8" cy="-2" r="0.95" fill="#1A1614"/>
+        <circle cx="4.8" cy="-2" r="3.4" fill="#FFFFFF" ${INKF}/><circle cx="4.8" cy="-2" r="0.95" fill="#1A1614"/>
+      </g>
+      <path d="M-9.5,6.8 Q0,6.2 9.5,6.8" fill="none" stroke="#2B1810" stroke-width="1.5" stroke-linecap="round"/>
+    </g></g>`;
+  }
+  function buildGorillaStand(p = "g-s") {
+    return scopeSvgIds(wrapSvg(116, 132, `
+      ${gorillaDefs(p)}
+      <ellipse class="rig-shadow" cx="58" cy="128" rx="34" ry="4.5" fill="#2A441A" opacity=".32"/>
+      <g class="rig-idle-body">
+        <path d="M32,104 H84 C84,115 79,123 72,124 L61,123 L58,116 L55,123 L44,124 C37,123 32,115 32,104 Z" fill="url(#${p}-pants)" ${INK}/>
+        <ellipse cx="48" cy="126" rx="7.5" ry="3.2" fill="#2C2622" ${INK2}/><ellipse cx="68" cy="126" rx="7.5" ry="3.2" fill="#2C2622" ${INK2}/>
+        <path d="M28,83 H88 L90,106 H26 Z" fill="url(#${p}-skirt)" ${INK}/>
+        <ellipse cx="36" cy="96" rx="4.2" ry="3.2" fill="#463018"/><ellipse cx="78" cy="95" rx="4.5" ry="3.4" fill="#463018"/>
+        <path d="M27,106 H89 L89,110 H27 Z" fill="#C9BA8B" ${INKF}/>
+        <path d="M18,74 C16,52 33,43 58,43 C83,43 100,52 98,74 C98,87 92,94 86,96 L30,96 C24,94 18,87 18,74 Z" fill="url(#${p}-fur)" ${INK}/>
+        <path d="M30,48 C40,56 76,56 86,48 C83,59 73,63 58,63 C43,63 33,59 30,48 Z" fill="url(#${p}-scarf)" ${INK2}/>
+        <path d="M54,60 L49,76 L55,75 L58,63 L61,75 L67,76 L62,60 Z" fill="url(#${p}-scarf)" ${INK2}/>
+        <path d="M22,64 C16,78 21,92 38,96 L59,97 C64,97 64,89 58,88 L42,87 C32,84 29,76 31,66" fill="url(#${p}-fur)" ${INK}/>
+        <path d="M94,64 C100,78 95,92 78,96 L56,97 C51,97 51,89 57,88 L74,87 C84,84 87,76 85,66" fill="url(#${p}-fur)" ${INK}/>
+        ${gorillaHead(p, 58, 38, -0.4, false)}
+      </g>`));
+  }
+  function buildGorillaWalkInner(p = "g-w") {
+    return `
+      ${gorillaDefs(p)}
+      <ellipse class="rig-walk-shd" cx="64" cy="128" rx="34" ry="4.5" fill="#2A441A" opacity=".32"/>
+      <g class="rig-leg-b"><path d="M68,104 L73,124 H84 L80,104 Z" fill="#466066" ${INK}/><ellipse cx="78" cy="126" rx="7.2" ry="3.2" fill="#231E1B" ${INK2}/></g>
+      <g class="rig-leg-a"><path d="M46,104 L42,124 H54 L58,104 Z" fill="url(#${p}-pants)" ${INK}/><ellipse cx="47" cy="126" rx="7.2" ry="3.2" fill="#2C2622" ${INK2}/></g>
+      <g class="rig-walk-body">
+        <g class="rig-arm-b"><path d="M84,62 C95,72 97,85 91,95 L82,92 C86,83 84,74 78,67 Z" fill="#29231E" ${INK}/></g>
+        <path d="M36,84 H92 L95,107 H34 Z" fill="url(#${p}-skirt)" ${INK}/>
+        <ellipse cx="44" cy="96" rx="4" ry="3" fill="#463018"/><ellipse cx="64" cy="98" rx="4" ry="3" fill="#463018"/><ellipse cx="83" cy="95" rx="4.2" ry="3" fill="#463018"/>
+        <path d="M34,106 H94 L94,110 H34 Z" fill="#C9BA8B" ${INKF}/>
+        <path d="M32,68 C31,48 47,42 68,43 C88,44 98,55 95,74 C94,84 90,91 84,94 L40,94 C35,89 32,80 32,68 Z" fill="url(#${p}-fur)" ${INK}/>
+        <path d="M38,49 Q62,59 86,50 Q78,61 60,61 Q44,61 38,49 Z" fill="url(#${p}-scarf)" ${INK2}/>
+        ${gorillaHead(p, 58, 39, -1.3, true)}
+        <g class="rig-arm-a" style="transform-origin:54% 55%">
+          <g transform="translate(64,67) rotate(-20)">
+            <rect x="-52" y="-4" width="104" height="8" rx="3.5" fill="#7A5B3E" ${INK}/>
+            <rect x="-46" y="-4.5" width="11" height="9" rx="1.5" fill="#D5A438" ${INK2}/><rect x="33" y="-4.5" width="11" height="9" rx="1.5" fill="#D5A438" ${INK2}/>
+          </g>
+          <path d="M56,64 C47,69 43,75 45,80 L55,78 C55,74 58,70 64,67 Z" fill="url(#${p}-fur)" ${INK}/>
+          <circle cx="47" cy="73" r="5.5" fill="#362F29" ${INK2}/>
+        </g>
+      </g>`;
+  }
+
+  // 4. Weasel Rig
+  function weaselDefs(p) {
+    return `<defs>
+      <linearGradient id="${p}-fur" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#D4C162"/><stop offset="60%" stop-color="#C4B051"/><stop offset="100%" stop-color="#A8943B"/></linearGradient>
+      <linearGradient id="${p}-vest" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#647791"/><stop offset="100%" stop-color="#54657D"/></linearGradient>
+      <linearGradient id="${p}-robe" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#BEC0AD"/><stop offset="100%" stop-color="#ACAE99"/></linearGradient>
+      <linearGradient id="${p}-bale" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#7B7345"/><stop offset="100%" stop-color="#686135"/></linearGradient>
+    </defs>`;
+  }
+  function weaselHead(p, cx, cy, delay) {
+    const d = delay ? ` style="animation-delay:${delay}s"` : "";
+    return `<g transform="translate(${cx},${cy})"><g class="rig-head">
+      <path d="M-19,2 C-22,10 -15,17 0,18 C15,17 22,10 19,2 C14,8 -14,8 -19,2 Z" fill="#362E23" ${INK2}/>
+      <path d="M-16,-4 C-17,-14 15,-14 16,-4 C18,3 14,12 0,13 C-14,12 -18,3 -16,-4 Z" fill="url(#${p}-fur)" ${INK}/>
+      <path d="M-16,-7 C-14,-16 14,-16 16,-7 C8,-10 -8,-10 -16,-7 Z" fill="#A6A497" ${INK2}/>
+      <path d="M-12,-12 C-17,-18 -21,-17 -22,-13 C-17,-12 -13,-10 -10,-10 Z" fill="#A6A497" ${INK2}/>
+      <path d="M-9,-12 C-11,-19 -5,-20 -1,-14 L-6,-10 Z" fill="#929184" ${INK2}/>
+      <g class="rig-blink"${d}>
+        <ellipse cx="-6.5" cy="-1.2" rx="3.4" ry="2.6" fill="#E6E896" ${INKF}/><ellipse cx="-6.5" cy="-1.2" rx="1.05" ry="2.2" fill="#1F1B16"/>
+        <ellipse cx="6.5" cy="-1.2" rx="3.4" ry="2.6" fill="#E6E896" ${INKF}/><ellipse cx="6.5" cy="-1.2" rx="1.05" ry="2.2" fill="#1F1B16"/>
+      </g>
+      <polygon points="-2.5,2.5 2.5,2.5 0,5.2" fill="#261F1B"/>
+      <path d="M0,5.2 C-4,5 -9,6.5 -14,10 C-9,9 -4,8 0,7.5 C4,8 9,9 14,10 C9,6.5 4,5 0,5.2 Z" fill="#362E23" ${INKF}/>
+    </g></g>`;
+  }
+  function bigBeads(cx, cy) {
+    return [[-13,-1],[-9,3],[-4,5.5],[2,6],[8,4.5],[13,1.5],[16,-2.5]].map(pt =>
+      `<circle cx="${cx + pt[0]}" cy="${cy + pt[1]}" r="3.9" fill="#7C5230" ${INKF}/>`
+    ).join("");
+  }
+  function buildWeaselStandInner(p = "w-s") {
+    return `
+      ${weaselDefs(p)}
+      <ellipse class="rig-shadow" cx="56" cy="94" rx="36" ry="4" fill="#2A441A" opacity=".32"/>
+      <path d="M6,91 C14,87 22,87 28,90 L22,94 C17,91 12,91 6,91 Z" fill="#8E9696" ${INKF}/>
+      <path d="M26,90 L38,87" stroke="#5E4B38" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M77,70 C86,69 96,74 96,84 C96,91 88,93 78,92 Z" fill="#B89B58" ${INK}/>
+      <rect x="33" y="65" width="49" height="28" rx="5" fill="url(#${p}-bale)" ${INK}/>
+      <path d="M33,74 H82 M33,84 H82 M46,65 V93 M60,65 V93 M72,65 V93" stroke="#261F1B" stroke-width="1.6"/>
+      <g class="rig-idle-body">
+        <path d="M34,71 L38,87 H46 L45,73 Z" fill="#3A3936" ${INK2}/><path d="M47,72 L49,88 H56 L55,73 Z" fill="#3A3936" ${INK2}/>
+        <path d="M34,47 C32,57 30,68 29,76 C41,80 57,80 65,75 C66,65 65,55 62,46 Z" fill="url(#${p}-robe)" ${INK}/>
+        <path d="M36,44 L45,45 L50,55 L56,43 L66,46 L63,68 L53,66 L54,53 L42,66 L35,63 Z" fill="url(#${p}-vest)" ${INK}/>
+        ${bigBeads(49, 44)}
+        ${weaselHead(p, 47, 29, -1.8)}
+      </g>`;
+  }
+  const buildWeaselStand = (p = "w-s") => scopeSvgIds(wrapSvg(102, 98, buildWeaselStandInner(p)));
+
+  function buildWeaselWalkInner(p = "w-w") {
+    return `
+      ${weaselDefs(p)}
+      <ellipse class="rig-walk-shd" cx="56" cy="102" rx="28" ry="4" fill="#2A441A" opacity=".32"/>
+      <g class="rig-leg-b"><path d="M58,76 L62,96 H70 L66,76 Z" fill="#2E2D2A" ${INK2}/></g>
+      <g class="rig-leg-a"><path d="M46,76 L42,96 H50 L54,76 Z" fill="#3A3936" ${INK2}/></g>
+      <g class="rig-walk-body">
+        <g transform="translate(81,58) rotate(8)"><g class="rig-sway" style="--ox:15%;--oy:55%;animation-duration:1s">
+          <rect x="-14" y="-18" width="32" height="36" rx="5" fill="url(#${p}-bale)" ${INK}/>
+          <path d="M-14,-6 H18 M-14,6 H18 M-3,-18 V18 M8,-18 V18" stroke="#261F1B" stroke-width="1.5"/>
+        </g></g>
+        <path d="M41,49 C42,44 64,44 67,50 L69,80 C59,83 47,83 39,79 Z" fill="url(#${p}-robe)" ${INK}/>
+        <path d="M43,48 L52,58 L64,48 L67,70 L41,70 Z" fill="url(#${p}-vest)" ${INK2}/>
+        ${bigBeads(53, 49)}
+        ${weaselHead(p, 52, 33, -2.3)}
+        <g class="rig-arm-a" style="transform-origin:48% 58%">
+          <g transform="translate(50,58) rotate(-14)">
+            <path d="M-44,0 L40,0" stroke="#261F1B" stroke-width="4.2" stroke-linecap="round"/>
+            <path d="M-44,0 L40,0" stroke="#7A5B3E" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M-49,-9 C-41,-3 -41,3 -49,9 C-39,8 -38,-8 -49,-9 Z" fill="#8E9696" ${INK2}/>
+          </g>
+        </g>
+      </g>`;
+  }
+
+  // 5. Orange Serrated Pennant Banner (Clean Mountain-Sun Emblem — ZERO Chinese characters!)
+  function buildHeroFlagInner(p = "fl") {
+    return `
+      <defs>
+        <linearGradient id="${p}-cloth" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#E46939"/><stop offset="55%" stop-color="#DC5E32"/><stop offset="100%" stop-color="#C65C34"/></linearGradient>
+        <linearGradient id="${p}-trim" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#D2C095"/><stop offset="100%" stop-color="#C4B082"/></linearGradient>
+      </defs>
+      <path d="M24,6 L22,193" fill="none" stroke="#261F1B" stroke-width="6.2" stroke-linecap="round"/>
+      <path d="M24,6 L22,193" fill="none" stroke="#7A5C3E" stroke-width="3.4" stroke-linecap="round"/>
+      <circle cx="24" cy="6" r="2.8" fill="#8C6C49" stroke="#261F1B" stroke-width="1.3"/>
+      <g class="rig-sway" style="--ox:25%;--oy:6%;animation-duration:2.5s">
+        <path d="M9,20 L24,7 L59,13" fill="none" stroke="#261F1B" stroke-width="1.3" stroke-linecap="round"/>
+        <path d="M6,20 L62,13" fill="none" stroke="#261F1B" stroke-width="4.4" stroke-linecap="round"/>
+        <path d="M6,20 L62,13" fill="none" stroke="#8A6947" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M12,20 L56,15 C60,36 73,67 86,100 C90,113 92,126 90,138 L82,128 L76,138 L69,129 L62,138 L56,128 L50,137 L47,123 L41,114 L45,102 L37,92 L42,81 L32,71 L36,60 L26,51 L29,40 L19,33 L21,25 Z" fill="url(#${p}-trim)" stroke="#261F1B" stroke-width="1.7" stroke-linejoin="round"/>
+        <path d="M15,21 L54,16 C58,36 70,67 82,99 C85,110 87,120 85,128 L52,125 C50,104 43,82 34,63 C24,46 17,33 15,21 Z" fill="url(#${p}-cloth)" stroke="#261F1B" stroke-width="1.5" stroke-linejoin="round"/>
+        <!-- Clean Graphic Mountain + Sun + FC Badge (Zero Chinese characters) -->
+        <circle cx="48" cy="52" r="11" fill="#F6D686" stroke="#261F1B" stroke-width="1.5"/>
+        <path d="M36,76 L47,58 L54,68 L61,60 L72,82 Z" fill="#261F1B" opacity=".82"/>
+        <text x="61" y="106" text-anchor="middle" font-family="Nunito, 'Be Vietnam Pro', 'Segoe UI', sans-serif" font-weight="800" font-size="14" fill="#FFF7E0" transform="rotate(-7 61 106)">FC</text>
+      </g>`;
+  }
+
+  function buildGourdOracleRig() {
+    return scopeSvgIds(wrapSvg(72, 72, `
+      <defs><linearGradient id="go-b" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FCE283"/><stop offset="55%" stop-color="#E4B545"/><stop offset="100%" stop-color="#B97B1E"/></linearGradient></defs>
+      <g class="rig-cloud" transform="translate(36,56)"><path d="M-24,2 C-27,-4 -19,-8 -12,-6 C-9,-12 2,-13 7,-7 C14,-11 23,-7 23,-1 C28,0 29,6 22,9 C14,12 -15,12 -24,2 Z" fill="#FBE59B" ${INK2}/></g>
+      <g class="spin-cw" transform="translate(36,34)"><circle cx="0" cy="0" r="27" fill="none" stroke="#E0B046" stroke-width="1.6" stroke-dasharray="6 7"/></g>
+      <g class="rig-orb">
+        <path d="M32,8 H40 M36,8 V14" stroke="#5A3A1A" stroke-width="3" stroke-linecap="round"/>
+        <path d="M36,14 C27,14 23,20 23,26 C23,30 26,33 29,35 C22,38 18,44 18,51 C18,59 26,63 36,63 C46,63 54,59 54,51 C54,44 50,38 43,35 C46,33 49,30 49,26 C49,20 45,14 36,14 Z" fill="url(#go-b)" ${INK}/>
+        <path d="M28,35 H44" stroke="#C4452C" stroke-width="3.6" stroke-linecap="round"/>
+        <path d="M44,35 Q50,40 48,47" fill="none" stroke="#C4452C" stroke-width="2.4" stroke-linecap="round"/>
+      </g>`));
+  }
+
+  // Mount avatars cleanly into Header, 3 Stepper Tabs, Mini Bar & AI Drawer
+  $("#rig-hdr-boar").innerHTML = buildBoarStand("hdr-b");
+  $("#rig-step-1").innerHTML = buildWeaselStand("st-1");
+  $("#rig-step-2").innerHTML = buildGorillaStand("st-2");
+  $("#rig-step-3").innerHTML = buildFrogStand("st-3");
+  $("#rig-mini-runner").innerHTML = buildBoarStand("mn-b");
+  $("#ai-gourd-badge").innerHTML = buildGourdOracleRig();
+
+  // ==================== 1. STAGE SCENES & LINEAR 3-STEP SWITCHER ====================
+  function gouacheBackdrop(scrollHills = true) {
+    return `
+      <defs>
+        <linearGradient id="st-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#7FBFBE"/><stop offset="56%" stop-color="#96CBC5"/><stop offset="100%" stop-color="#BCE0D9"/></linearGradient>
+        <linearGradient id="st-cl" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#F3F8F3"/><stop offset="68%" stop-color="#E9F3EB"/><stop offset="100%" stop-color="#D2E3DB"/></linearGradient>
+        <linearGradient id="st-h1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#BACD7C"/><stop offset="52%" stop-color="#95B34F"/><stop offset="100%" stop-color="#608639"/></linearGradient>
+        <linearGradient id="st-h2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#7EA144"/><stop offset="52%" stop-color="#608639"/><stop offset="100%" stop-color="#567935"/></linearGradient>
+      </defs>
+      <rect width="840" height="156" fill="url(#st-sky)"/>
+      <g class="${scrollHills ? "p-far" : ""}">
+        <path d="M-20,122 C40,74 130,66 215,88 C280,36 380,16 470,46 C545,14 665,10 760,44 C845,20 960,18 1060,46 C1140,26 1210,36 1280,60 V138 H-20 Z" fill="url(#st-cl)"/>
+        <path d="M60,132 C170,84 300,74 420,94 C540,64 690,60 840,90 C980,64 1130,66 1280,94 V138 H60 Z" fill="#D2E3DB" opacity=".76"/>
+        <path d="M460,128 C540,76 630,64 720,84 C795,50 870,54 950,84 C1040,54 1150,60 1260,94 V138 H460 Z" fill="#88A5A1" opacity=".68"/>
+      </g>
+      <g class="${scrollHills ? "p-mid" : ""}"><path d="M0,110 Q105,98 210,110 T420,110 T630,110 T840,110 T1050,110 T1260,110 V156 H0 Z" fill="url(#st-h1)"/></g>
+      <g class="${scrollHills ? "p-gnd" : ""}">
+        <path d="M0,128 Q105,122 210,128 T420,128 T630,128 T840,128 T1050,128 T1260,128 V156 H0 Z" fill="url(#st-h2)"/>
+        <path d="M0,137 Q210,132 420,137 T840,137 T1260,137 V148 Q1050,152 840,148 T420,148 T0,148 Z" fill="#C9AD6E" opacity=".46"/>
+        <g stroke="#365420" stroke-width="1.8" fill="none" stroke-linecap="round" opacity=".82">
+          <path d="M48,154 Q53,140 62,134"/><path d="M258,154 Q263,140 272,134"/>
+          <path d="M468,154 Q473,140 482,134"/><path d="M678,154 Q683,140 692,134"/><path d="M888,154 Q893,140 902,134"/>
+        </g>
+      </g>`;
+  }
+
+  const SCENES = {
+    quickwin: {
+      badgeHtml: `${ic("ic-arrow-feather")} Đang chạy Replay nhanh Quick-win (~35 giây)`,
+      caption: "Tiểu Trư Yêu chạy đường tắt replay P_snapshots không qua Engine · Đối chiếu cổng fc_gate_replay...",
+      svg: () => scopeSvgIds(`
+        <svg viewBox="0 0 840 156" class="w-full h-full" preserveAspectRatio="xMidYMid slice">
+          ${gouacheBackdrop(true)}
+          <g transform="translate(88, 10) scale(0.68)">${buildHeroFlagInner("s1-fl")}</g>
+          <path d="M210,68 Q310,54 410,66" fill="none" stroke="#F4D35E" stroke-width="2.4" stroke-dasharray="9 6" opacity=".85"/>
+          <g class="arrow-flight" transform="translate(365, 56)">
+            <path d="M-38,0 L28,0" stroke="#261F1B" stroke-width="3.6" stroke-linecap="round"/>
+            <path d="M-38,0 L28,0" stroke="#8C6239" stroke-width="1.8" stroke-linecap="round"/>
+            <polygon points="-44,0 -30,-6 -33,0 -30,6" fill="#7E8686" ${INKF}/>
+            <path d="M18,0 L28,-8 L35,-7 L26,0 L35,7 L28,8 Z" fill="#DC5E32" ${INKF}/>
+            <path d="M9,0 L17,-6 L22,-5 L15,0 L22,5 L17,6 Z" fill="#E0B046" ${INKF}/>
+          </g>
+          <g transform="translate(522, 130)">
+            <circle class="puff" cx="0" cy="0" r="8" fill="#E8DFC8"/><circle class="puff d2" cx="10" cy="4" r="6" fill="#D5CCB2"/><circle class="puff d3" cx="6" cy="-5" r="5" fill="#F2C85B"/>
+          </g>
+          <g transform="translate(410, 52) scale(1.02)">${buildBoarWalkInner("s1-bw")}</g>
+        </svg>`)
+    },
+    engine: {
+      badgeHtml: `${ic("ic-flag")} Đang chạy Pipeline Engine FC (7 bước · Kế thừa thông minh)`,
+      caption: "Đoàn 4 tiểu yêu & Bạch Mã đang chạy lần lượt các bước được chọn và ghi output vào runs/...",
+      svg: () => scopeSvgIds(`
+        <svg viewBox="0 0 840 156" class="w-full h-full" preserveAspectRatio="xMidYMid slice">
+          ${gouacheBackdrop(true)}
+          <g class="hair-float" transform="translate(220, 22)"><path d="M0,10 Q12,-4 26,-2" fill="none" stroke="#F8D765" stroke-width="3" stroke-linecap="round"/></g>
+          <g class="hair-float d2" transform="translate(420, 18)"><path d="M0,10 Q12,-4 26,-2" fill="none" stroke="#F2B83B" stroke-width="3" stroke-linecap="round"/></g>
+          <g class="hair-float d3" transform="translate(610, 24)"><path d="M0,10 Q12,-4 26,-2" fill="none" stroke="#F8D765" stroke-width="3" stroke-linecap="round"/></g>
+          <g transform="translate(705, 8) scale(0.70)">${buildHeroFlagInner("s2-fl")}</g>
+          <g transform="translate(155, 18) scale(0.96)">${buildGorillaWalkInner("s2-gw")}</g>
+          <g transform="translate(295, 24) scale(0.96)">${buildFrogOnPonyWalkInner("s2-fp")}</g>
+          <g transform="translate(455, 54) scale(0.96)">${buildBoarWalkInner("s2-bw")}</g>
+          <g transform="translate(570, 44) scale(0.96)">${buildWeaselWalkInner("s2-ww")}</g>
+        </svg>`)
+    },
+    solver: {
+      badgeHtml: `${ic("ic-cauldron")} Đang giải Phasing mục tiêu &amp; Độ nhạy hệ số thành phần`,
+      caption: "Đang tối ưu đồng thời RFW, Close/%PAID, Roll B3→B4 và Giải ngân nằm trong biên lịch sử 24 tháng...",
+      svg: () => scopeSvgIds(`
+        <svg viewBox="0 0 840 156" class="w-full h-full" preserveAspectRatio="xMidYMid slice">
+          ${gouacheBackdrop(false)}
+          <g transform="translate(215, 52) scale(1.0)">${buildBoarStand("s3-bs").replace(/^<svg[^>]*>|<\/svg>$/g, "")}</g>
+          <g transform="translate(362, 50)">
+            <path class="flame" d="M22,94 Q34,64 46,94 Q34,86 22,94 Z" fill="#DC5E32"/>
+            <path class="flame d2" d="M38,94 Q52,58 66,94 Q52,84 38,94 Z" fill="#F6C84C"/>
+            <path class="flame" d="M56,94 Q68,66 80,94 Q68,86 56,94 Z" fill="#C4452C"/>
+            <path d="M10,44 H92 C95,74 77,88 51,88 C25,88 7,74 10,44 Z" fill="#2E2B28" stroke="#181513" stroke-width="2.4"/>
+            <ellipse cx="51" cy="44" rx="41" ry="8" fill="#E0B046" stroke="#261F1B" stroke-width="2"/>
+            <g class="spark"><rect x="14" y="20" width="38" height="19" rx="4" fill="#FCF2D6" stroke="#C4452C" stroke-width="1.5"/><text x="33" y="34" text-anchor="middle" font-size="12" font-weight="800" fill="#C4452C">RFW</text></g>
+            <g class="spark d2"><rect x="46" y="12" width="34" height="19" rx="4" fill="#DFECE4" stroke="#2D6A4F" stroke-width="1.5"/><text x="63" y="26" text-anchor="middle" font-size="12" font-weight="800" fill="#2D6A4F">B0</text></g>
+            <g class="spark d3"><rect x="68" y="24" width="34" height="19" rx="4" fill="#F7EBD5" stroke="#B87822" stroke-width="1.5"/><text x="85" y="38" text-anchor="middle" font-size="12" font-weight="800" fill="#B87822">WO</text></g>
+          </g>
+          <g transform="translate(508, 50) scale(1.0)">${buildWeaselStandInner("s3-ws")}</g>
+          <g transform="translate(632, 70)">
+            <rect x="0" y="0" width="84" height="58" rx="6" fill="#F6E8C6" stroke="#7A5B3E" stroke-width="2.6"/>
+            <line x1="7" y1="19" x2="77" y2="19" stroke="#7A5B3E" stroke-width="2"/><line x1="7" y1="39" x2="77" y2="39" stroke="#7A5B3E" stroke-width="2"/>
+            <circle class="bead" cx="22" cy="19" r="5.5" fill="#C4452C"/><circle class="bead d2" cx="48" cy="19" r="5.5" fill="#2D6A4F"/>
+            <circle class="bead d2" cx="26" cy="39" r="5.5" fill="#E0B046"/><circle class="bead" cx="52" cy="39" r="5.5" fill="#335C7D"/>
+          </g>
+        </svg>`)
+    },
+    gate: {
+      badgeHtml: `${ic("ic-check")} Đang kiểm tra 14 cổng chuẩn FCS &amp; Biên lịch sử 24T`,
+      caption: "Soi từng ô cohort × MOB, kiểm tra quy tắc rr_adjust và xác nhận các chuẩn FCS-01 đến FCS-14...",
+      svg: () => scopeSvgIds(`
+        <svg viewBox="0 0 840 156" class="w-full h-full" preserveAspectRatio="xMidYMid slice">
+          ${gouacheBackdrop(false)}
+          <g transform="translate(122, 10) scale(0.68)">${buildHeroFlagInner("s4-fl")}</g>
+          <g transform="translate(192, 62) scale(1.02)">${buildFrogStandInner("s4-fs")}</g>
+          <g transform="translate(422, 74)">
+            <g class="spin-cw"><circle cx="0" cy="0" r="52" fill="none" stroke="#E0B046" stroke-width="2.6" stroke-dasharray="10 7"/></g>
+            <g class="spin-ccw"><circle cx="0" cy="0" r="36" fill="#FCF9F2" fill-opacity=".86" stroke="#2D6A4F" stroke-width="2.4" stroke-dasharray="16 6"/></g>
+            <rect x="-24" y="-15" width="48" height="30" rx="5" fill="#FBF0D1" stroke="#261F1B" stroke-width="1.8"/>
+            <text x="0" y="5" text-anchor="middle" font-size="13" font-weight="900" fill="#2D6A4F">FCS</text>
+          </g>
+          <g transform="translate(292, 30)" class="rig-orb"><rect x="0" y="0" width="60" height="30" rx="5" fill="#DFECE4" stroke="#261F1B" stroke-width="1.8"/><text x="30" y="19" text-anchor="middle" font-size="12" font-weight="800" fill="#2D6A4F">FCS-01</text></g>
+          <g transform="translate(492, 30)" class="rig-orb" style="animation-delay:.5s"><rect x="0" y="0" width="60" height="30" rx="5" fill="#F9E4DE" stroke="#261F1B" stroke-width="1.8"/><text x="30" y="19" text-anchor="middle" font-size="12" font-weight="800" fill="#C4452C">FCS-02</text></g>
+          <g transform="translate(578, 70) scale(1.02)">${buildPonyStandInner("s4-ps")}</g>
+        </svg>`)
+    }
+  };
+
+  let curStep = "1";
+  let stageForcedOpen = false;
+
+  function setScene(key, doneSeal = false) {
+    const sc = SCENES[key] || SCENES.quickwin;
+    $("#stage-badge").innerHTML = sc.badgeHtml;
+    $("#stage-caption").textContent = sc.caption;
+    let svgHtml = sc.svg();
+    if (doneSeal) {
+      svgHtml = svgHtml.replace("</svg>", `
+        <g transform="translate(420, 78)">
+          <circle class="shockwave-ring" cx="0" cy="0" r="34" fill="none" stroke="#F4D35E" stroke-width="5"/>
+          <g class="seal-slam">
+            <rect x="-58" y="-21" width="116" height="42" rx="7" fill="#2D6A4F" stroke="#261F1B" stroke-width="2.4"/>
+            <rect x="-52" y="-15" width="104" height="30" rx="4" fill="none" stroke="#FFF4DC" stroke-width="1.5"/>
+            <text x="0" y="5" text-anchor="middle" font-family="Merienda, Nunito, 'Be Vietnam Pro', sans-serif" font-size="14" font-weight="700" fill="#FFFDF6">HOÀN TẤT</text>
+          </g>
+        </g></svg>`);
+    }
+    $("#stage-svg-host").innerHTML = svgHtml;
+    $("#stage-seal-slot").innerHTML = doneSeal
+      ? `<span class="badge pine seal-slam">${ic("ic-check")} ĐÃ HOÀN TẤT</span>`
+      : `<span class="badge ochre">ĐANG CHẠY</span>`;
+    $$(".scene-btn").forEach(b => b.classList.toggle("active", b.dataset.scene === key));
+  }
+
+  function syncStageVisibility() {
+    const showFull = (curStep === "2") || stageForcedOpen;
+    $("#stage-panel").classList.toggle("hidden", !showFull);
+    $("#mini-stage-bar").classList.toggle("hidden", showFull);
+  }
+
+  function goStep(stepNo) {
+    curStep = String(stepNo);
+    $$(".flow-step").forEach(b => b.classList.toggle("active", b.dataset.step === curStep));
+    ["1", "2", "3"].forEach(k => $("#pane-step-" + k).classList.toggle("hidden", k !== curStep));
+    syncStageVisibility();
+  }
+
+  $$(".flow-step").forEach(b => b.addEventListener("click", () => goStep(b.dataset.step)));
+  $("#btn-pop-stage").addEventListener("click", () => { stageForcedOpen = true; syncStageVisibility(); });
+  $("#btn-hide-stage").addEventListener("click", () => { stageForcedOpen = false; if (curStep === "2") { $("#stage-panel").classList.add("hidden"); $("#mini-stage-bar").classList.remove("hidden"); } else syncStageVisibility(); });
+  $$(".scene-btn").forEach(b => b.addEventListener("click", () => setScene(b.dataset.scene, false)));
+  $("#btn-trigger-done").addEventListener("click", () => setScene($(".scene-btn.active")?.dataset.scene || "quickwin", true));
+  setScene("quickwin", false);
+  goStep("1");
+
+  $("#btn-theme").addEventListener("click", () => {
+    const app = $("#langlang-app");
+    const isNight = app.getAttribute("data-ll-theme") === "night";
+    app.setAttribute("data-ll-theme", isNight ? "xuan" : "night");
+    $("#btn-theme").innerHTML = isNight ? `${ic("ic-campfire")} Chế độ tối` : `${ic("ic-sun-hill")} Chế độ sáng`;
+  });
+  $("#btn-toggle-ai").addEventListener("click", () => {
+    const hidden = $("#ai-drawer").classList.toggle("hidden");
+    $("#shell-grid").classList.toggle("xl:grid-cols-[minmax(0,1fr)_380px]", !hidden);
+    $("#btn-toggle-ai").classList.toggle("active", !hidden);
+  });
+
+  // ==================== 2. STEP 1: 5 FC PURPOSE MODES & DYNAMIC SCOPE ====================
+  const MODE_META = {
+    roll:    { mod: "port_plan.py · kb_troi.py · fc_variance.py", cfg: "config/forecast_config_roll_tu_nhien.xlsx", route: "Kế thừa 4 bước hoặc Chạy đủ 7 bước", sub: "Tự nhận diện theo Snapshot & nhóm MOB", scene: "engine", dp: "partial" },
+    phasing: { mod: "plan_solver.py · theta_target.py · tune_feasible.py", cfg: "config/forecast_config_phasing_muc_tieu.xlsx", route: "Giải Phasing (5s) → Replay nhanh (~35s)", sub: "Duyệt số bằng Replay trước khi chốt Engine", scene: "solver", dp: "quick" },
+    replay:  { mod: "quick_fc.py · replay_report.py · whatif_excel.py", cfg: "config/forecast_config_replay_whatif.xlsx", route: "Replay nhanh (~35 giây · Không chạy Engine)", sub: "Chỉ đổi rr_adjust / disbur_adjust trên nền Run gốc", scene: "quickwin", dp: "quick" },
+    stress:  { mod: "fc_sensitivity.py · stress_bod.py · kvrr_siet_score.py", cfg: "config/forecast_config_stress_test.xlsx", route: "Replay đa kịch bản (~40 giây)", sub: "Tính ma trận độ nhạy và so sánh với Cơ sở", scene: "solver", dp: "quick" },
+    audit:   { mod: "fc_check.py · fc_mob_scan.py · fc_standards.py", cfg: "(Chỉ đọc Run hiện có · Không tạo config mới)", route: "Chẩn đoán chỉ đọc (~15 giây)", sub: "Quét lỗi cột, MOB vượt biên và 14 chuẩn FCS", scene: "gate", dp: "quick" }
+  };
+
+  let curMode = "phasing";
+  function selectMode(m) {
+    curMode = m;
+    $$(".mode-card").forEach(c => c.classList.toggle("active", c.dataset.mode === m));
+    $$(".mode-pane").forEach(p => p.classList.toggle("hidden", p.id !== "mp-" + m));
+    const meta = MODE_META[m];
+    $("#mode-module-badge").textContent = "Module: " + meta.mod;
+    $("#s1-cfg-out").textContent = meta.cfg;
+    updateAutoRoute();
+    setScene(meta.scene, false);
+  }
+  $$(".mode-card").forEach(c => c.addEventListener("click", () => selectMode(c.dataset.mode)));
+
+  function updateAutoRoute() {
+    const snap = $("#ctx-snapshot").value;
+    const schema = $("#ctx-schema").value;
+    const resume = $("#ctx-resume").value;
+    const horizonTxt = $("#ctx-horizon").selectedOptions[0].text.split("(")[0].trim();
+    $("#hdr-horizon-badge").textContent = "Kỳ FC: " + horizonTxt;
+
+    let dp = MODE_META[curMode].dp;
+    let route = MODE_META[curMode].route;
+    let sub = MODE_META[curMode].sub;
+    let cls = "pine";
+
+    if (snap === "202612" || snap === "202605" || schema !== "std" || !resume) {
+      dp = "fresh";
+      route = "Bắt buộc Chạy từ đầu (Đủ 7 bước · ~12 phút)";
+      sub = "Snapshot mới / Bộ chiều Layer mới không dùng lại Baseline cũ";
+      cls = "solid";
+    } else if ($("#roll-mob-sel")?.value === "mob_chg" && curMode === "roll") {
+      dp = "baseline";
+      route = "Đổi nhóm MOB → Chạy từ bước 2 (~7 phút)";
+      sub = "Kế thừa Historical, chạy lại Statistics → Baseline → Forecast";
+      cls = "ochre";
+    }
+    $("#s1-route-pill").className = "badge " + cls;
+    $("#s1-route-pill").textContent = route;
+    $("#mini-route-label").textContent = "Định tuyến tự động: " + route;
+    $("#mini-route-sub").textContent = sub;
+    setDagPreset(dp);
+    renderSchemaFilters();
+    renderReport();
+  }
+
+  ["#ctx-schema", "#ctx-snapshot", "#ctx-horizon", "#ctx-scope", "#ctx-resume", "#ctx-plan", "#roll-mob-sel"].forEach(id => {
+    $(id)?.addEventListener("change", updateAutoRoute);
+  });
+
+  // Mode 2: Live Phasing Solver Curve (with Shaded 24M Historical Band!)
+  function updatePhasingSolve() {
+    const tgtNetwo = parseFloat($("#inp-tgt-netwo").value) || 11.6;
+    const tgtDpd0 = parseFloat($("#inp-tgt-dpd0").value) || 13600;
+    const tgtR34 = parseFloat($("#inp-tgt-r34").value) || 68.0;
+    const rule = $('input[name="phasing-rule"]:checked')?.value || "seasonal";
+
+    const scale = Math.max(0.78, Math.min(1.25, 1 + (tgtNetwo - 11.6) * 0.085 - (tgtR34 - 68.0) * 0.015));
+    const base = [3.26, 4.18, 3.30, 3.06, 2.98, 2.95, 3.01, 3.06, 3.12, 3.08, 3.04, 3.02];
+    const hiBand = base.map(v => v * 1.13);
+    const loBand = base.map(v => v * 0.87);
+
+    let solved = base.map((v, i) => {
+      if (i === 1 || i === 2) return v; // Locked T2/T3
+      let m = scale;
+      if (rule === "late") m = 1 + (scale - 1) * (i < 5 ? 0.45 : 1.35);
+      if (rule === "plan") return (3.10 + (i === 1 ? 0.55 : 0)) * scale;
+      let val = v * m;
+      if (rule === "band") val = Math.min(hiBand[i], Math.max(loBand[i], val));
+      return val;
+    });
+    const avgRfw = solved.reduce((a, b) => a + b, 0) / solved.length;
+    const outCnt = solved.filter((v, i) => v > hiBand[i] + 0.01 || v < loBand[i] - 0.01).length;
+    const tdh = Math.min(94, Math.max(82, 88.4 - (avgRfw - 3.10) * 2.1));
+    const rb1 = avgRfw / (1 - tdh / 100);
+    const nw = (tgtNetwo / 100) * (tgtDpd0 * 1.087 + 2600) + (parseFloat($("#inp-tgt-rec").value) || 600);
+    const gn = tgtDpd0 * 2.444;
+
+    $("#ph-out-rfw").textContent = avgRfw.toFixed(2) + "%";
+    $("#ph-out-ops").textContent = `${tdh.toFixed(1)}% · ${rb1.toFixed(1)}%`;
+    $("#ph-out-nw").textContent = Math.round(nw).toLocaleString() + " tỷ";
+    $("#ph-out-gn").textContent = Math.round(gn).toLocaleString() + " tỷ";
+    $("#ph-status-badge").textContent = outCnt === 0 ? "Trong biên lịch sử (12/12T)" : `Cảnh báo: ${outCnt} tháng chạm biên 24T`;
+    $("#ph-status-badge").className = "badge " + (outCnt === 0 ? "pine" : "ochre");
+
+    const xAt = i => 30 + i * 34;
+    const yAt = v => 104 - (v - 2.1) * 32;
+    const bandPoly = [
+      ...hiBand.map((v, i) => `${xAt(i)},${yAt(v).toFixed(1)}`),
+      ...[...loBand].reverse().map((v, i) => `${xAt(11 - i)},${yAt(v).toFixed(1)}`)
+    ].join(" ");
+
+    $("#svg-phasing-solve").innerHTML = `
+      <polygon points="${bandPoly}" fill="#E0B046" opacity=".24"/>
+      <rect x="${xAt(1) - 12}" y="8" width="24" height="98" fill="#C4452C" opacity=".10" rx="3"/>
+      <text x="${xAt(1)}" y="20" text-anchor="middle" font-size="12" font-weight="700" fill="#C4452C">Tết</text>
+      <line x1="24" y1="104" x2="416" y2="104" stroke="#A99678" stroke-width="1"/>
+      <polyline fill="none" stroke="#8C8375" stroke-width="1.6" stroke-dasharray="4 4" points="${base.map((v, i) => `${xAt(i)},${yAt(v).toFixed(1)}`).join(" ")}"/>
+      <polyline fill="none" stroke="#2D6A4F" stroke-width="2.6" points="${solved.map((v, i) => `${xAt(i)},${yAt(v).toFixed(1)}`).join(" ")}"/>
+      ${solved.map((v, i) => `<circle cx="${xAt(i)}" cy="${yAt(v).toFixed(1)}" r="3.4" fill="${(i === 1 || i === 2) ? "#C4452C" : "#2D6A4F"}"/>`).join("")}
+      ${[1,2,3,4,5,6,7,8,9,10,11,12].map((m, i) => `<text x="${xAt(i)}" y="121" text-anchor="middle" font-size="12" fill="#6C6356">T${m}</text>`).join("")}`;
+  }
+  ["#inp-tgt-netwo", "#inp-tgt-dpd0", "#inp-tgt-r34", "#inp-tgt-rec"].forEach(id => $(id).addEventListener("input", updatePhasingSolve));
+  $$('input[name="phasing-rule"]').forEach(r => r.addEventListener("change", updatePhasingSolve));
+  updatePhasingSolve();
+
+  // Mode 3: Replay Sliders
+  function updateReplay() {
+    const dRfw = +$("#sl-rfw").value, dR34 = +$("#sl-r34").value, dExit = +$("#sl-exit").value, dGn = +$("#sl-gn").value;
+    const rfw = 3.10 * (1 + dRfw / 100), r34 = 69.5 * (1 + dR34 / 100), exit = 19.0 * (1 + dExit / 100), gn = 33242 * (1 + dGn / 100);
+    const tdh = Math.min(94, Math.max(82, 88.4 - dRfw * 0.14)), rb1 = rfw / (1 - tdh / 100);
+    $("#val-rfw").textContent = `${dRfw >= 0 ? "+" : ""}${dRfw}% (${rfw.toFixed(2)}%)`;
+    $("#val-tdh").textContent = `${tdh.toFixed(1)}%`;
+    $("#val-rb1").textContent = `${rb1.toFixed(1)}%`;
+    $("#val-r34").textContent = `${dR34 >= 0 ? "+" : ""}${dR34}% (${r34.toFixed(1)}%)`;
+    $("#val-exit").textContent = `${dExit >= 0 ? "+" : ""}${dExit}% (${exit.toFixed(1)}%)`;
+    $("#val-gn").textContent = `${dGn >= 0 ? "+" : ""}${dGn}% (${Math.round(gn).toLocaleString()} tỷ)`;
+
+    const nw = 2619.6 + dRfw * 18.4 + dR34 * 22.1 - dExit * 9.5 + dGn * 11.2;
+    const dpd0 = 13600 - dExit * 68 + dGn * 145 - dRfw * 18;
+    const netwo = (nw - 600) / (dpd0 * 1.087 + nw) * 100;
+    const dnw = nw - 2619.6;
+    $("#sim-nw").textContent = `${nw.toFixed(1)} tỷ`;
+    $("#sim-nw-delta").textContent = `Δ vs Run nền: ${dnw >= 0 ? "+" : ""}${dnw.toFixed(1)} tỷ`;
+    $("#sim-nw-delta").style.color = dnw <= 0 ? "var(--ll-pine)" : "var(--ll-cinnabar)";
+    $("#sim-netwo").textContent = `${netwo.toFixed(2)}%`;
+    $("#sim-dpd0").textContent = `DPD0 cuối kỳ: ${Math.round(dpd0).toLocaleString()} tỷ`;
+  }
+  ["#sl-rfw", "#sl-r34", "#sl-exit", "#sl-gn"].forEach(id => $(id).addEventListener("input", updateReplay));
+  $$(".rp-seg").forEach(b => b.addEventListener("click", () => { $$(".rp-seg").forEach(x => x.classList.toggle("active", x === b)); updateReplay(); }));
+  $("#btn-reset-replay").addEventListener("click", () => { ["#sl-rfw", "#sl-r34", "#sl-exit", "#sl-gn"].forEach(id => { $(id).value = 0; }); updateReplay(); });
+  updateReplay();
+
+  // Mode 4: Stress Test & Tornado Sensitivity
+  function updateStress() {
+    const pr = $("#stress-preset").value;
+    const rows = pr === "severe"
+      ? [["Tốt (Giảm rủi ro)", "2.85%", "2,380 tỷ", "10.35%", "13,920"], ["Cơ sở (Run nền)", "3.10%", "2,620 tỷ", "11.60%", "13,600"], ["Stress mạnh", "3.72%", "3,145 tỷ", "14.48%", "12,480"]]
+      : pr === "tight"
+        ? [["Siết KVRR 11%", "2.92%", "2,395 tỷ", "11.00%", "12,750"], ["Cơ sở (Run nền)", "3.10%", "2,620 tỷ", "11.60%", "13,600"], ["Không siết (Trôi)", "3.45%", "2,890 tỷ", "12.70%", "13,410"]]
+        : [["Tốt (Cải thiện)", "2.95%", "2,490 tỷ", "10.95%", "13,750"], ["Cơ sở (Run nền)", "3.10%", "2,620 tỷ", "11.60%", "13,600"], ["Stress nhẹ", "3.41%", "2,885 tỷ", "12.92%", "13,220"]];
+    $("#stress-tbl-body").innerHTML = rows.map((r, i) => `
+      <tr class="${i === 2 ? "font-bold" : ""}" style="${i === 2 ? "background:var(--ll-cinnabar-soft)" : ""}">
+        <td class="l">${r[0]}</td><td class="num">${r[1]}</td><td class="num">${r[2]}</td><td class="num">${r[3]}</td><td class="num">${r[4]}</td>
+      </tr>`).join("");
+
+    const drivers = [
+      { n: "RFW B0→B1 (±10%)", neg: -184, pos: 184, max: 240 },
+      { n: "Roll B3→B4 (±5đ)", neg: -155, pos: 155, max: 240 },
+      { n: "Giải ngân mới (±10%)", neg: -112, pos: 112, max: 240 },
+      { n: "Exit B0 / %PAID (±10%)", neg: -95, pos: 95, max: 240 },
+      { n: "Roll B1→B2 & B2→B3 (±5%)", neg: -74, pos: 74, max: 240 }
+    ];
+    $("#stress-tornado").innerHTML = drivers.map(d => `
+      <div class="grid grid-cols-[150px_1fr_1fr] items-center gap-2">
+        <span class="font-semibold truncate">${d.n}</span>
+        <div class="flex justify-end items-center gap-1">
+          <span class="num font-bold" style="color:var(--ll-pine)">${d.neg}</span>
+          <div class="h-4 rounded-l" style="width:${Math.round(Math.abs(d.neg)/d.max*100)}%;background:var(--ll-pine)"></div>
+        </div>
+        <div class="flex items-center gap-1">
+          <div class="h-4 rounded-r" style="width:${Math.round(d.pos/d.max*100)}%;background:var(--ll-cinnabar)"></div>
+          <span class="num font-bold" style="color:var(--ll-cinnabar)">+${d.pos}</span>
+        </div>
+      </div>`).join("");
+  }
+  $("#stress-preset").addEventListener("change", updateStress);
+  updateStress();
+
+  $("#btn-s1-to-s2").addEventListener("click", () => goStep("2"));
+  $("#btn-s1-quick").addEventListener("click", () => { setScene("solver", true); $("#s1-route-pill").textContent = "Đã xuất file config mới (.xlsx)"; });
+
+  // ==================== 3. STEP 2: 7-STEP SMART INHERITANCE DAG ====================
+  const STAGES_META = [
+    { id: "historical", no: 1, name: "Historical", out: "03_historical/*.csv", desc: "Import Group-by & số actual" },
+    { id: "statistics", no: 2, name: "Statistics", out: "03_statistics/assumption_statistics.csv", desc: "Close & paydown 12T" },
+    { id: "seasonal", no: 3, name: "Seasonal", out: "03_statistics/seasonal_factors.xlsx", desc: "Mùa vụ regARIMA + Tết" },
+    { id: "baseline", no: 4, name: "Baseline RR", out: "04_forecast_inputs/open_balance + rr_matrix", desc: "Nền RR theo MOB 0–23, 24++" },
+    { id: "forecast_inputs", no: 5, name: "FC Inputs", out: "04_forecast_inputs/forecast_config + new_disbur", desc: "Nạp config, GN & Macro" },
+    { id: "forecast", no: 6, name: "Engine FC", out: "05_forecast_outputs/Flow_for_cohort_multi.csv", desc: "Chạy lõi Engine OB / New" },
+    { id: "report", no: 7, name: "Report & FCS", out: "07_reports/FC_review.xlsx + fc_standards.json", desc: "Báo cáo & 14 chuẩn FCS" },
+  ];
+
+  const DAG_PRESETS = {
+    quick: {
+      badge: "REPLAY NHANH (~35 GIÂY · KHÔNG CHẠY ENGINE)", cls: "pine", est: "Ước tính ~35 giây", scene: "quickwin",
+      states: { historical: "skip", statistics: "skip", seasonal: "skip", baseline: "skip", forecast_inputs: "run-next", forecast: "skip", report: "run-next" },
+      msg: "<b>Chế độ Replay nhanh (Quick-win):</b> Chỉ đổi <code>rr_adjust</code> (REL) hoặc <code>disbur_adjust</code> (TOTAL) trên cùng Snapshot &amp; Baseline của Run nền → bỏ qua Engine, tính chính xác từ <code>P_snapshots</code> và xuất <code>FC_quick</code> + cổng <code>fc_gate_replay</code>.",
+      cli: `$ python quick_fc.py --base runs/261215_v24 --config config/forecast_config_phasing_moi.xlsx --run-id kb_moi\n[00:05] Đọc P_snapshots từ run nền v24 (khớp 1e-12)\n[00:22] Áp 14 dòng rr_adjust & disbur_adjust · Kiểm cổng fc_gate_replay: ĐẠT\n[00:34] Xuất FC_quick_kb_moi.xlsx + wo_cohort_explain_kb_moi.xlsx`
+    },
+    partial: {
+      badge: "KẾ THỪA 4 BƯỚC · CHẠY TIẾP 3 BƯỚC (~4 PHÚT)", cls: "ochre", est: "Ước tính ~4 phút", scene: "engine",
+      states: { historical: "reused", statistics: "reused", seasonal: "run-next", baseline: "reused", forecast_inputs: "run-next", forecast: "run-next", report: "run-next" },
+      msg: "<b>Chạy Engine kế thừa một phần:</b> Cùng Snapshot và Group-by → kế thừa sạch <code>historical, statistics, baseline</code> từ Run nền, chỉ chạy tiếp <code>forecast_inputs → forecast → report</code> để chốt bản chính thức.",
+      cli: `$ python run_headless.py --set RESUME_FROM="261215_v24" --set RUN_STAGES='["forecast","report"]' --set FORECAST_CONFIG_FILE="forecast_config_moi.xlsx"\n[REUSED] historical, statistics, baseline\n[RUN] forecast → kiểm FCS-01..12 → report (FC_review.xlsx)`
+    },
+    baseline: {
+      badge: "ĐỔI BASELINE / MOB · CHẠY TỪ BƯỚC 2 (~7 PHÚT)", cls: "ochre", est: "Ước tính ~7 phút", scene: "engine",
+      states: { historical: "reused", statistics: "run-next", seasonal: "run-next", baseline: "run-next", forecast_inputs: "run-next", forecast: "run-next", report: "run-next" },
+      msg: "<b>Phát hiện đổi nhóm MOB hoặc cửa sổ Baseline:</b> <code>statistics</code> và <code>baseline</code> cùng khóa theo <code>mob_grp_2</code> nên tự động bật chạy lại từ Bước 2, chỉ kế thừa Bước 1.",
+      cli: `$ python run_headless.py --set RESUME_FROM="261215_v24" --set RUN_STAGES='["statistics","baseline","forecast","report"]'`
+    },
+    fresh: {
+      badge: "KỲ MỚI / LAYER MỚI · CHẠY ĐẦY ĐỦ TỪ ĐẦU (~12 PHÚT)", cls: "solid", est: "Ước tính ~12 phút", scene: "engine",
+      states: { historical: "fresh", statistics: "fresh", seasonal: "fresh", baseline: "fresh", forecast_inputs: "fresh", forecast: "fresh", report: "fresh" },
+      msg: "<b>Bắt buộc chạy sạch từ Bước 1 (RESUME_FROM = ''):</b> Do sang Snapshot mới hoặc đổi Bộ chiều Layer nên không được dùng lại <code>statistics/baseline</code> cũ. Nhớ chạy <code>mob_behavior.py precheck</code> trước khi chạy.",
+      cli: `$ python mob_behavior.py precheck --to 202612\n$ python run_headless.py --set RESUME_FROM="" --set SNAPSHOT=202612 --set RUN_OPEN_BALANCE=True`
+    }
+  };
+
+  let curDagPreset = "quick";
+  let selectedStep = "forecast_inputs";
+
+  function setDagPreset(dp) {
+    curDagPreset = dp;
+    $$(".dag-preset").forEach(b => b.classList.toggle("active", b.dataset.dp === dp));
+    renderDag();
+  }
+
+  function renderDag() {
+    const p = DAG_PRESETS[curDagPreset];
+    $("#dag-mode-badge").textContent = p.badge;
+    $("#dag-mode-badge").className = "badge " + p.cls;
+    $("#est-time-badge").textContent = p.est;
+    $("#preflight-msg").innerHTML = p.msg;
+    $("#cli-log-box").textContent = p.cli;
+
+    const labels = {
+      reused: `<span style="color:var(--ll-pine)">KẾ THỪA</span>`,
+      "run-next": `<span style="color:var(--ll-ochre)">CHẠY TIẾP</span>`,
+      fresh: `<span style="color:var(--ll-cinnabar)">CHẠY MỚI</span>`,
+      skip: `<span class="ll-muted">BỎ QUA</span>`
+    };
+    $("#dag-grid").innerHTML = STAGES_META.map(st => {
+      const m = p.states[st.id];
+      return `
+        <div class="step-node ${m} ${selectedStep === st.id ? "selected" : ""}" data-st="${st.id}">
+          <div class="flex items-center justify-between text-xs font-bold mb-1">
+            <span class="ll-muted">Bước ${st.no}</span><span>${labels[m]}</span>
+          </div>
+          <div class="font-extrabold text-xs ll-ink">${st.name}</div>
+          <div class="text-xs ll-muted mt-1 leading-tight">${st.desc}</div>
+        </div>`;
+    }).join("");
+    $$(".step-node").forEach(el => el.addEventListener("click", () => { selectedStep = el.dataset.st; renderDag(); }));
+
+    const st = STAGES_META.find(s => s.id === selectedStep) || STAGES_META[4];
+    const m = p.states[st.id];
+    const explain = m === "reused" ? "Tái sử dụng trực tiếp dữ liệu hợp lệ từ Run nền (không tính lại)."
+      : m === "skip" ? "Không cần chạy trong chế độ Replay nhanh 35 giây (dùng thẳng P_snapshots)."
+      : m === "fresh" ? "Chạy mới hoàn toàn từ đầu do thay đổi kỳ Snapshot hoặc cấu trúc Layer."
+      : "Chịu tác động bởi cấu hình vừa thiết lập ở Bước 1 → sẽ chạy trong lượt này.";
+    $("#step-detail-box").innerHTML = `<div><b>Bước ${st.no} · ${st.name}:</b> ${explain}</div><div>Đầu ra: <code class="px-1.5 py-0.5 rounded ll-soft">${st.out}</code></div>`;
+  }
+
+  $$(".dag-preset").forEach(b => b.addEventListener("click", () => { setDagPreset(b.dataset.dp); setScene(DAG_PRESETS[b.dataset.dp].scene, false); }));
+  $("#btn-s2-back").addEventListener("click", () => goStep("1"));
+  $("#btn-s2-run").addEventListener("click", () => setScene(DAG_PRESETS[curDagPreset].scene, false));
+  $("#btn-s2-to-s3").addEventListener("click", () => goStep("3"));
+  renderDag();
+
+  // ==================== 4. STEP 3: DYNAMIC LAYER & MULTI-BENCHMARK REPORT ====================
+  const SCHEMAS = {
+    std: {
+      primaries: [["ALL", "Toàn DM"], ["2W", "2W Xe máy"], ["4W", "4W Ô tô"]],
+      subs: [["ALL", "Loại HĐ: Tất cả"], ["MOI", "Mới"], ["TP_PGD", "Topup PGD"], ["TP_ONL", "Topup Online"], ["VL", "Vay lại"]],
+      rows: [
+        ["▾ Toàn danh mục (2W + 4W)", 33242, "100.0%", 13600, "3.10% (LS 3.55%)", 2620, "11.60%", "-191 tỷ (-168R / -23M)", true],
+        ["  ▾ Xe máy (2W)", 23110, "69.5%", 9480, "3.62% (LS 4.05%)", 2145, "14.21%", "-152 tỷ (-134R / -18M)", false],
+        ["    • KH Mới (2W)", 8780, "26.4%", 3410, "4.85% (LS 5.20%)", 1082, "18.40%", "-74 tỷ (-61R / -13M)", false],
+        ["    • KH Cũ — Topup PGD", 6920, "20.8%", 3015, "3.18% (LS 3.45%)", 514, "11.80%", "-38 tỷ (-35R / -3M)", false],
+        ["    • KH Cũ — Topup Online", 3210, "9.7%", 1380, "3.95% (LS 3.80%)", 289, "13.95%", "+12 tỷ (+4R / +8M)", false],
+        ["  ▾ Ô tô (4W)", 10132, "30.5%", 4120, "1.88% (LS 2.24%)", 475, "7.62%", "-39 tỷ (-34R / -5M)", false]
+      ]
+    },
+    nguon_kh: {
+      primaries: [["ALL", "Tất cả nguồn"], ["PTDT", "PTĐT (MB/Đối tác)"], ["DIG", "Digital HO"], ["PGD", "Trực tiếp PGD"]],
+      subs: [["ALL", "Kênh chi tiết: Tất cả"], ["MB", "MB Bank"], ["MOMO", "Momo"], ["FIZA", "Fiza"]],
+      rows: [
+        ["▾ Toàn bộ Nguồn KH (fc_nguon_kh)", 33242, "100.0%", 13600, "3.10% (LS 3.55%)", 2620, "11.60%", "-191 tỷ (-160R / -31M)", true],
+        ["  • Nguồn PTĐT — MB Bank", 4820, "14.5%", 1980, "3.88% (LS 4.10%)", 465, "15.10%", "-28 tỷ (-24R / -4M)", false],
+        ["  • Nguồn PTĐT — Momo / Fiza", 2650, "8.0%", 1040, "4.42% (LS 4.35%)", 310, "17.20%", "+9 tỷ (+3R / +6M)", false],
+        ["  • Digital HO (Online)", 5410, "16.3%", 2210, "3.74% (LS 3.95%)", 490, "14.05%", "-36 tỷ (-31R / -5M)", false],
+        ["  • Trực tiếp PGD (Hữu cơ)", 20362, "61.2%", 8370, "2.68% (LS 3.12%)", 1355, "10.02%", "-136 tỷ (-108R / -28M)", false]
+      ]
+    },
+    vung: {
+      primaries: [["ALL", "Toàn quốc"], ["MB", "Miền Bắc"], ["MN", "Miền Nam"], ["TNB", "Tây Nam Bộ"]],
+      subs: [["ALL", "Phân khúc: Tất cả"], ["2W", "Xe máy"], ["4W", "Ô tô"]],
+      rows: [
+        ["▾ Toàn quốc (8 Vùng Kinh doanh)", 33242, "100.0%", 13600, "3.10% (LS 3.55%)", 2620, "11.60%", "-191 tỷ (-168R / -23M)", true],
+        ["  • Miền Bắc (MB1 + MB2 + HN)", 12630, "38.0%", 5280, "2.52% (LS 2.86%)", 785, "9.42%", "-64 tỷ (-58R / -6M)", false],
+        ["  • Miền Trung &amp; Tây Nguyên", 5650, "17.0%", 2310, "2.94% (LS 3.30%)", 415, "11.15%", "-32 tỷ (-29R / -3M)", false],
+        ["  • Miền Nam (HCM + ĐNB)", 9480, "28.5%", 3860, "3.36% (LS 3.78%)", 810, "12.80%", "-55 tỷ (-48R / -7M)", false],
+        ["  • Tây Nam Bộ (TNB1 + TNB2)", 5482, "16.5%", 2150, "4.28% (LS 4.95%)", 610, "16.45%", "-40 tỷ (-33R / -7M)", false]
+      ]
+    }
+  };
+  SCHEMAS.par30 = SCHEMAS.std;
+  SCHEMAS.cube = SCHEMAS.std;
+
+  let fltPrimary = "ALL";
+  let trendMetric = "rfw";
+
+  function renderSchemaFilters() {
+    const sch = SCHEMAS[$("#ctx-schema").value] || SCHEMAS.std;
+    fltPrimary = "ALL";
+    $("#flt-primary").innerHTML = sch.primaries.map(([val, lbl], i) =>
+      `<button class="tag-btn pine ${i === 0 ? "active" : ""}" data-pv="${val}">${lbl}</button>`
+    ).join("");
+    $$("#flt-primary .tag-btn").forEach(b => b.addEventListener("click", () => {
+      $$("#flt-primary .tag-btn").forEach(x => x.classList.toggle("active", x === b));
+      fltPrimary = b.dataset.pv;
+      renderReport();
+    }));
+    $("#flt-sub").innerHTML = sch.subs.map(([v, l]) => `<option value="${v}">${l}</option>`).join("");
+    $("#bd-title").textContent = `Phân Rã Cơ Cấu Theo "${$("#ctx-schema").selectedOptions[0].text}" & Tách Rate vs Mix`;
+    $("#bd-table-body").innerHTML = sch.rows.map(r => `
+      <tr class="${r[8] ? "font-extrabold" : ""}" style="${r[8] ? "background:var(--ll-soft)" : ""}">
+        <td class="l">${r[0]}</td><td class="num">${r[1].toLocaleString()}</td><td class="num">${r[2]}</td>
+        <td class="num">${r[3].toLocaleString()}</td><td class="num">${r[4]}</td><td class="num">${r[5].toLocaleString()}</td>
+        <td class="num">${r[6]}</td><td class="num" style="color:${r[7].startsWith("+") ? "var(--ll-cinnabar)" : "var(--ll-pine)"}">${r[7]}</td>
+      </tr>`).join("");
+  }
+
+  function renderReport() {
+    const sc = fltPrimary === "ALL" ? 1.0 : (fltPrimary === "4W" || fltPrimary === "TNB" || fltPrimary === "DIG") ? 0.305 : 0.65;
+    const cusMul = $("#flt-cus").value === "ALL" ? 1.0 : $("#flt-cus").value === "NEW" ? 0.39 : 0.61;
+    const bookMul = $("#flt-book").value === "BOTH" ? 1.0 : $("#flt-book").value === "OB" ? 0.56 : 0.44;
+    const f = sc * cusMul * bookMul;
+    const showHist = $("#cmp-hist").checked, showPlan = $("#cmp-plan").checked, showBase = $("#cmp-base").checked;
+
+    const gn = 33242 * f, dpd0 = 13600 * f, nw = 2620 * f;
+    const rfw = (fltPrimary === "4W" ? 1.88 : fltPrimary === "2W" ? 3.62 : fltPrimary === "TNB" ? 4.28 : 3.10) + ($("#flt-cus").value === "NEW" ? 0.68 : $("#flt-cus").value === "OLD" ? -0.32 : 0);
+    const paid = fltPrimary === "4W" ? 17.8 : 19.4;
+    const netwo = fltPrimary === "4W" ? 7.62 : fltPrimary === "2W" ? 14.21 : 11.60;
+    const hLabel = $("#ctx-horizon").selectedOptions[0].text.split("(")[0].trim();
+
+    $("#rpt-context-pill").textContent = `Đang xem: ${fltPrimary === "ALL" ? "Toàn bộ" : fltPrimary} · ${hLabel}`;
+
+    const cards = [
+      { k: "Giải ngân kỳ FC", v: `${Math.round(gn).toLocaleString()} tỷ`, s1: "+13.0% vs LS", s2: "+0.2% vs KH" },
+      { k: "DPD0 cuối kỳ", v: `${Math.round(dpd0).toLocaleString()} tỷ`, s1: "+19.1% vs LS", s2: "Khớp KH 100%" },
+      { k: "New WO kỳ FC", v: `${Math.round(nw).toLocaleString()} tỷ`, s1: "-191 tỷ vs Base", s2: "Đạt mục tiêu" },
+      { k: "%NetWO / ending", v: `${netwo.toFixed(2)}%`, s1: "-0.80đ vs LS", s2: "Khớp KH 11.60%" },
+      { k: "RFW B0→B1 BQ", v: `${rfw.toFixed(2)}%`, s1: "-0.45đ vs LS", s2: "-0.33đ vs Base" },
+      { k: "%PAID B0 BQ", v: `${paid.toFixed(1)}%`, s1: "Trong biên 24T", s2: "Khớp đường KH" }
+    ];
+    $("#kpi-cards-grid").innerHTML = cards.map(c => `
+      <div class="ll-card p-3">
+        <div class="text-xs ll-muted">${c.k}</div>
+        <div class="text-lg font-extrabold num mt-0.5 ll-ink">${c.v}</div>
+        <div class="text-xs font-semibold mt-1" style="color:var(--ll-pine)">${c.s1}</div>
+        <div class="text-xs ll-muted">${c.s2}</div>
+      </div>`).join("");
+
+    $("#ov-table-head").innerHTML = `<tr>
+      <th class="l">Chỉ tiêu (Tỷ / %)</th>
+      ${showHist ? "<th>Lịch sử (Năm N-2)</th><th>Lịch sử / Chuyển tiếp</th>" : ""}
+      <th>FC Kịch bản đang xem</th>
+      ${showPlan ? "<th>Kỳ vọng / Kế hoạch</th><th>Δ vs Kỳ vọng</th>" : ""}
+      ${showBase ? "<th>Kịch bản Base (b5)</th>" : ""}
+    </tr>`;
+
+    const rows = [
+      ["Giải ngân (tỷ)", 24820 * f, 29410 * f, gn, 33161 * f, 33242 * f, false],
+      ["Dư nợ B0 (DPD0) cuối kỳ (tỷ)", 9850 * f, 11420 * f, dpd0, 13600 * f, 13600 * f, false],
+      ["New WO (tỷ)", 1890 * f, 2340 * f, nw, 2620 * f, 2811 * f, false],
+      ["RFW B0→B1 BQ (%)", rfw + 0.48, rfw + 0.31, rfw, rfw + 0.02, rfw + 0.33, true],
+      ["%NetWO / ending (%)", netwo + 1.35, netwo + 0.80, netwo, 11.60, netwo + 0.92, true]
+    ];
+    const fmt = (v, pct) => pct ? v.toFixed(2) + "%" : Math.round(v).toLocaleString();
+    $("#ov-table-body").innerHTML = rows.map(r => {
+      const diff = r[3] - r[4];
+      const diffStr = r[6] ? `${diff >= 0 ? "+" : ""}${diff.toFixed(2)}đ` : `${diff >= 0 ? "+" : ""}${Math.round(diff).toLocaleString()}`;
+      return `<tr>
+        <td class="l font-semibold">${r[0]}</td>
+        ${showHist ? `<td class="num">${fmt(r[1], r[6])}</td><td class="num">${fmt(r[2], r[6])}</td>` : ""}
+        <td class="num font-extrabold">${fmt(r[3], r[6])}</td>
+        ${showPlan ? `<td class="num">${fmt(r[4], r[6])}</td><td class="num font-bold" style="color:${Math.abs(diff) < 100 ? "var(--ll-pine)" : "var(--ll-ochre)"}">${diffStr}</td>` : ""}
+        ${showBase ? `<td class="num ll-muted">${fmt(r[5], r[6])}</td>` : ""}
+      </tr>`;
+    }).join("");
+
+    renderTrending(rfw, dpd0, paid, fltPrimary === "4W" ? 62.4 : 68.0);
+  }
+
+  function renderCohort(mode = "cum") {
+    const mobs = [3, 4, 6, 8, 10, 12, 13, 16];
+    const cohs = [
+      { name: "Cohort N-2 (H1)", cutIdx: 7, vals: [0.42, 1.35, 4.10, 6.80, 9.20, 11.4, 12.1, 14.3] },
+      { name: "Cohort N-2 (H2)", cutIdx: 5, vals: [0.46, 1.42, 4.35, 7.10, 9.65, 11.9, 12.6, 14.8] },
+      { name: "Cohort N-1 (H1)", cutIdx: 3, vals: [0.40, 1.28, 3.98, 6.55, 8.95, 11.1, 11.8, 13.9] },
+      { name: "Cohort N-1 (H2)", cutIdx: 1, vals: [0.38, 1.22, 3.82, 6.35, 8.70, 10.8, 11.5, 13.5] },
+      { name: "Cohort kỳ FC", cutIdx: -1, vals: [0.36, 1.15, 3.68, 6.10, 8.35, 10.3, 10.9, 12.9], hot: 6 }
+    ];
+    let html = `<thead><tr><th class="l">Cohort giải ngân</th>${mobs.map(m => `<th>MOB ${m}</th>`).join("")}</tr></thead><tbody>`;
+    cohs.forEach(c => {
+      html += `<tr><td class="l font-bold">${c.name}</td>`;
+      c.vals.forEach((v, idx) => {
+        const val = mode === "cum" ? v : (idx === 0 ? v : Math.max(0.18, (v - c.vals[idx - 1]) / (mobs[idx] - mobs[idx - 1])));
+        const isFc = idx > c.cutIdx, isHot = c.hot === idx;
+        const alpha = Math.min(0.45, mode === "cum" ? val / 28 : val / 3.2);
+        html += `<td class="num ${isFc ? "fc-hatch" : ""} ${isHot ? "fcs-hot" : ""}" style="background-color:rgba(196,69,44,${alpha.toFixed(2)})" ${isHot ? 'data-hot="1"' : ""}>${val.toFixed(2)}%</td>`;
+      });
+      html += `</tr>`;
+    });
+    $("#cohort-heatmap").innerHTML = html + `</tbody>`;
+    $$("[data-hot='1']").forEach(td => td.addEventListener("click", () => {
+      $("#cohort-explain-bar").innerHTML = `
+        ${ic("ic-check")}
+        <span><b>Giải thích tự động (FCS-02 · Cohort kỳ FC · MOB 13):</b> Phát sinh WO/GN = <b>0.56%</b> so với đỉnh lịch sử 24T <b>0.50%</b>. Nguyên nhân chính: dư nợ B0 còn lại ở MOB 10 cao hơn 12 cohort gần nhất (<b>+0.15đ</b>), không do đòn bẩy kịch bản (Bài học L-FC-12: không kẹp cơ học MOB đuôi).
+        <button class="ml-2 underline font-extrabold cursor-pointer" style="color:var(--ll-cinnabar)" onclick="window._askAi('stress')">Hỏi Trợ lý AI →</button></span>`;
+    }));
+  }
+  renderCohort("cum");
+  $$(".coh-mode").forEach(b => b.addEventListener("click", () => { $$(".coh-mode").forEach(x => x.classList.toggle("active", x === b)); renderCohort(b.dataset.cmode); }));
+
+  function renderTrending(rfw, dpd0, paid, r34) {
+    const ptsLabel = ["T-7", "T-6", "T-5", "T-4", "T-3", "T-2", "T-1", "Snap", "FC+Q1", "FC+Q2", "FC+Q3", "FC+Q4"];
+    let act, fc, plan, unit;
+    if (trendMetric === "rfw") {
+      act = [3.65, 3.42, 3.55, 3.48, 3.72, 3.38, 3.41, 3.35].map(v => v * (rfw / 3.10));
+      fc = [act[7], rfw * 1.14, rfw * 0.96, rfw * 0.99, rfw * 0.95];
+      plan = [null, null, null, null, null, null, null, null, rfw * 1.06, rfw * 0.98, rfw * 1.01, rfw * 0.96];
+      unit = "%";
+    } else if (trendMetric === "dpd0") {
+      const k = dpd0 / 13600;
+      act = [8100, 8650, 9200, 9850, 10200, 10680, 11150, 11420].map(v => v * k);
+      fc = [act[7], 11950 * k, 12520 * k, 13080 * k, 13600 * k];
+      plan = [null, null, null, null, null, null, null, null, 11920 * k, 12500 * k, 13050 * k, 13600 * k];
+      unit = " tỷ";
+    } else if (trendMetric === "paid") {
+      act = [18.6, 19.2, 19.5, 19.1, 18.4, 19.3, 19.4, 19.2].map(v => v * (paid / 19.2));
+      fc = [act[7], paid * 0.97, paid * 1.01, paid * 1.02, paid * 1.00];
+      plan = [null, null, null, null, null, null, null, null, paid * 0.98, paid * 1.01, paid * 1.01, paid * 1.00];
+      unit = "%";
+    } else {
+      act = [71.2, 70.5, 70.8, 70.1, 70.6, 69.9, 70.2, 69.8].map(v => v * (r34 / 68.0));
+      fc = [act[7], r34 + 0.4, r34 - 0.1, r34 - 0.2, r34 - 0.3];
+      plan = [null, null, null, null, null, null, null, null, r34, r34 - 0.2, r34 - 0.2, r34 - 0.3];
+      unit = "%";
+    }
+    const allSeries = [...act, ...fc.slice(1)];
+    const hiB = allSeries.map(v => v * 1.09), loB = allSeries.map(v => v * 0.91);
+    const allV = [...hiB, ...loB, ...plan.filter(Boolean)];
+    const lo = Math.min(...allV) * 0.96, hi = Math.max(...allV) * 1.04;
+    const xAt = i => 48 + i * 62;
+    const yAt = v => 184 - ((v - lo) / (hi - lo || 1)) * 150;
+    const bandPts = [
+      ...hiB.map((v, i) => `${xAt(i)},${yAt(v).toFixed(1)}`),
+      ...[...loB].reverse().map((v, i) => `${xAt(11 - i)},${yAt(v).toFixed(1)}`)
+    ].join(" ");
+
+    $("#svg-trending").innerHTML = `
+      <polygon points="${bandPts}" fill="#E0B046" opacity=".18"/>
+      <rect x="${xAt(7)}" y="18" width="${xAt(11) - xAt(7) + 22}" height="166" fill="#2D6A4F" opacity=".06"/>
+      <line x1="${xAt(7)}" y1="18" x2="${xAt(7)}" y2="184" stroke="#C4452C" stroke-width="1.4" stroke-dasharray="4 3"/>
+      <text x="${xAt(7) + 6}" y="30" font-size="12" font-weight="700" fill="#C4452C">Vùng Dự báo (FC) →</text>
+      <line x1="42" y1="184" x2="745" y2="184" stroke="#A99678"/>
+      <polyline fill="none" stroke="#2D6A4F" stroke-width="2.8" points="${act.map((v, i) => `${xAt(i)},${yAt(v).toFixed(1)}`).join(" ")}"/>
+      <polyline fill="none" stroke="#DC5E32" stroke-width="2.8" stroke-dasharray="6 4" points="${fc.map((v, i) => `${xAt(7 + i)},${yAt(v).toFixed(1)}`).join(" ")}"/>
+      ${act.map((v, i) => `<circle cx="${xAt(i)}" cy="${yAt(v).toFixed(1)}" r="3.5" fill="#2D6A4F"/>`).join("")}
+      ${fc.slice(1).map((v, i) => `<circle cx="${xAt(8 + i)}" cy="${yAt(v).toFixed(1)}" r="3.8" fill="#DC5E32"/>`).join("")}
+      ${$("#cmp-plan").checked ? plan.map((v, i) => v == null ? "" : `<rect x="${xAt(i) - 4}" y="${(yAt(v) - 4).toFixed(1)}" width="8" height="8" transform="rotate(45 ${xAt(i)} ${yAt(v).toFixed(1)})" fill="#335C7D"/>`).join("") : ""}
+      ${ptsLabel.map((lb, i) => `<text x="${xAt(i)}" y="205" text-anchor="middle" font-size="12" fill="#6C6356">${lb}</text>`).join("")}
+      <text x="${xAt(11)}" y="${(yAt(fc[4]) - 10).toFixed(1)}" text-anchor="end" font-size="12" font-weight="800" fill="#261F1B">${trendMetric === "dpd0" ? Math.round(fc[4]).toLocaleString() : fc[4].toFixed(2)}${unit}</text>`;
+  }
+
+  $$(".rpt-tab").forEach(b => b.addEventListener("click", () => {
+    $$(".rpt-tab").forEach(x => x.classList.toggle("active", x === b));
+    $$(".rpt-pane").forEach(p => p.classList.toggle("hidden", p.id !== "rp-" + b.dataset.rtab));
+  }));
+  ["#cmp-hist", "#cmp-plan", "#cmp-base", "#flt-cus", "#flt-sub", "#flt-book"].forEach(id => $(id).addEventListener("change", renderReport));
+  $$(".tr-metric").forEach(b => b.addEventListener("click", () => { $$(".tr-metric").forEach(x => x.classList.toggle("active", x === b)); trendMetric = b.dataset.m; renderReport(); }));
+
+  // ==================== 5. RIGHT CO-PILOT: AI CẤU HÌNH & DỰ BÁO HỆ SỐ THÀNH PHẦN ====================
+  const AI_DEMOS = {
+    phasing: {
+      q: "Đưa %NetWO/ending về 11.6%, DPD0 cuối kỳ 13.600, giữ cứng RFW T3",
+      modeName: "2. Phasing từ mục tiêu",
+      applyMode: "phasing",
+      source: "Run nền runs/261215_v24 (đã có historical, statistics, baseline) + cache/gap_202611.csv",
+      config: "config/forecast_config_template_base.xlsx → xuất mới forecast_config_phasing_116.xlsx",
+      steps: "Replay nhanh (~35s) bằng quick_fc.py để duyệt số, sau đó chạy kế thừa [forecast, report]",
+      components: "RFW B0→B1 BQ = 3.10% (2W 3.62%, 4W 1.88%) · Roll B3→B4 = 68.0% · TĐH ngầm = 88.4% · RollB1daily = 26.7% · Trong biên lịch sử 24T",
+      applyFn: () => {
+        goStep("1"); selectMode("phasing");
+        $("#inp-tgt-netwo").value = "11.6"; $("#inp-tgt-dpd0").value = "13600"; $("#inp-tgt-r34").value = "68.0";
+        updatePhasingSolve();
+      }
+    },
+    components: {
+      q: "Dự báo RFW tháng tới từ dưới lên theo MOB & loại HĐ, so biên lịch sử",
+      modeName: "3. Replay kịch bản (nhập hệ số từ dưới lên)",
+      applyMode: "replay",
+      source: "03_historical/ + pqr_data_yymm gần nhất · Chạy rfw_bottom_up.py --by mob,ctr",
+      config: "Không cần sửa Group-by · Gợi ý cập nhật tháng đầu trong rr_adjust",
+      steps: "Chỉ chạy rfw_bottom_up.py (~10s) → điền hệ số vào Replay 35s",
+      components: "Dự báo T+1 từ dưới lên: Toàn DM 3.38% (2W Mới 5.12%, 2W Topup PGD 3.24%, 2W Topup Online 4.02%, 4W 1.92%) · Δ so T-1 = +0.06đ (do cơ cấu MOB 3–6 tăng nhẹ)",
+      applyFn: () => {
+        goStep("1"); selectMode("replay");
+        $("#sl-rfw").value = "-3"; $("#sl-r34").value = "-2"; updateReplay();
+      }
+    },
+    layer_new: {
+      q: "Chạy chuyên đề Nguồn KH chỉ Open Balance hoặc sang kỳ 202612 mới",
+      modeName: "1. Roll tự nhiên (Chạy từ đầu)",
+      applyMode: "roll",
+      source: "DWH W_INC_FUND_TTKH_PTDT join pqr_data_yymm (nguồn mới) hoặc groupby_rebuild.py --to 202701",
+      config: "chuyen_de/fc_nguon_kh/config + model_settings: run_open_balance=True, run_new_disbur=False",
+      steps: "BẮT BUỘC RESUME_FROM=\"\" (chạy đủ 7 bước) + mob_behavior.py precheck trước khi mở Engine",
+      components: "Không kế thừa statistics/baseline cũ vì thay đổi cấu trúc layer / cửa sổ lịch sử dịch 1 tháng",
+      applyFn: () => {
+        $("#ctx-schema").value = "nguon_kh"; $("#ctx-scope").value = "ob"; $("#ctx-resume").value = "";
+        goStep("1"); selectMode("roll"); updateAutoRoute();
+      }
+    },
+    stress: {
+      q: "Nếu RFW xấu thêm +15%, Roll34 lên 72% thì WO tăng bao nhiêu? Giải thích FCS-02",
+      modeName: "4. Stress Test & Độ nhạy",
+      applyMode: "stress",
+      source: "P_snapshots của Run nền v24 + wo_cohort_explain.xlsx + knowledge_graph.py --tu L-FC-12",
+      config: "fc_sensitivity.py + macro_shock.xlsx (Stress mạnh) — không sửa config chốt",
+      steps: "Replay đa kịch bản (~40s) + đọc giải thích ô MOB 13 (chỉ đọc)",
+      components: "RFW +15% (+276 tỷ WO) + Roll B3→B4 lên 72% (+145 tỷ WO) → New WO tăng ~+420 tỷ (%NetWO lên ~13.9%). Về FCS-02 MOB 13: do dư nợ B0 còn lại ở MOB 10 cao hơn 12 cohort gần nhất (+0.15đ), không nên kẹp cơ học (L-FC-12)",
+      applyFn: () => {
+        goStep("1"); selectMode("stress"); $("#stress-preset").value = "severe"; updateStress();
+      }
+    }
+  };
+
+  function runAiDemo(key, customText = null) {
+    const d = AI_DEMOS[key] || {
+      q: customText,
+      modeName: "Tự chọn theo mục tiêu",
+      applyMode: "phasing",
+      source: "Tự kiểm tra manifest.json trong runs/ và đối chiếu HUONG_DAN_CHAY.md",
+      config: "Sinh bản sao config mới trong config/, giữ nguyên file gốc",
+      steps: "Ưu tiên Replay 35s nếu chỉ đổi hệ số; tự bật chạy Kế thừa / Từ đầu nếu đổi kỳ hoặc Layer",
+      components: "Ước lượng đồng thời RFW, Roll B3→B4, %PAID, TĐH, RollB1daily và kiểm tra biên lịch sử 24T",
+      applyFn: () => { goStep("1"); selectMode("phasing"); }
+    };
+    $("#ai-gourd-badge").classList.add("gourd-glow");
+    $("#ai-subtitle").textContent = "Đang đọc repo, kiểm tra runs/ và tính hệ số thành phần...";
+    $("#ai-demo-reply").innerHTML = `
+      <div class="p-2.5 rounded-xl mb-2 ml-6 text-[#FCF9F2]" style="background:var(--ll-pine)">${d.q}</div>
+      <div class="p-3 rounded-xl ll-card flex items-center gap-2.5">
+        <svg viewBox="0 0 36 36" class="w-7 h-7 shrink-0">
+          <g class="spin-cw" transform="translate(18,18)">
+            <circle cx="0" cy="0" r="13" fill="none" stroke="#E0B046" stroke-width="2.2" stroke-dasharray="7 5"/>
+            <path d="M-9,-7 Q0,-14 9,-7" fill="none" stroke="#DC5E32" stroke-width="2.2" stroke-linecap="round"/>
+          </g>
+          <circle cx="18" cy="18" r="4" fill="#2D6A4F"/>
+        </svg>
+        <span class="font-semibold">Đang kiểm tra <code>HUONG_DAN_CHAY.md</code>, file nguồn &amp; biên lịch sử...</span>
+      </div>`;
+    setTimeout(() => {
+      $("#ai-gourd-badge").classList.remove("gourd-glow");
+      $("#ai-subtitle").textContent = "Đã đề xuất cấu hình & hệ số thành phần";
+      $("#ai-demo-reply").innerHTML = `
+        <div class="p-2.5 rounded-xl mb-2 ml-6 text-[#FCF9F2]" style="background:var(--ll-pine)">${d.q}</div>
+        <div class="p-3 rounded-xl ll-card space-y-2 border-l-4" style="border-left-color:var(--ll-flag)">
+          <div class="flex items-center justify-between gap-1">
+            <span class="font-extrabold ll-ink">Đề Xuất Cấu Hình FC</span>
+            <span class="badge ochre">${d.modeName}</span>
+          </div>
+          <div><b>1. Nguồn dữ liệu:</b> ${d.source}</div>
+          <div><b>2. File Config:</b> <code>${d.config}</code></div>
+          <div><b>3. Step cần chạy:</b> ${d.steps}</div>
+          <div class="p-2 rounded-lg ll-alt border ll-border"><b>4. Dự báo hệ số thành phần:</b><br>${d.components}</div>
+          <div class="flex flex-wrap gap-1.5 pt-1">
+            <button class="btn-primary pine py-1.5 px-2.5" id="btn-ai-apply">${ic("ic-check")} Điền cấu hình vào Bước 1</button>
+            <button class="tag-btn" id="btn-ai-step2">Sang Bước 2 xem DAG →</button>
+          </div>
+        </div>`;
+      $("#btn-ai-apply")?.addEventListener("click", () => {
+        d.applyFn();
+        $("#s1-route-pill").textContent = "Đã điền cấu hình từ Trợ lý AI";
+      });
+      $("#btn-ai-step2")?.addEventListener("click", () => goStep("2"));
+    }, 450);
+  }
+
+  window._askAi = k => runAiDemo(k);
+  $$(".ai-sample").forEach(b => b.addEventListener("click", () => runAiDemo(b.dataset.sample)));
+  $$(".ai-mode").forEach(b => b.addEventListener("click", () => $$(".ai-mode").forEach(x => x.classList.toggle("active", x === b))));
+  $("#btn-ai-send").addEventListener("click", () => {
+    const v = $("#ai-custom-input").value.trim();
+    if (!v) return;
+    $("#ai-custom-input").value = "";
+    runAiDemo("custom", v);
+  });
+
+  // Initial sync
+  updateAutoRoute();
+  runAiDemo("phasing");
+})();
+</script>
+</body>
+</html>
